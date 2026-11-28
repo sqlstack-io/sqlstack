@@ -99,7 +99,7 @@ h3 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 24.94308px;
 .sqltide { --accent: #00d7dc; }
 .sqlclean { --accent: #00c995; }
 .fensu { --accent: #ff6b00; }
-.sqlquack { --accent: #ffe000; }
+.sqlbabel { --accent: #ffe000; }
 .sqlload { --accent: #ff5268; }
 .site-footer { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0 24px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; }
 .site-footer span:last-child { color: var(--muted); }
