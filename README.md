@@ -43,10 +43,10 @@ publishing or deployment step.
 original SQLStack mark without its former white backing. The existing theme script selects a white
 variant for dark browser chrome using the system preference, independently of the page's theme
 override. The 180px Apple home-screen icon retains its opaque background.
-`assets/og-sqlstack-dark.png` is an opaque 1200 × 630 sharing card using the original SQLStack
-wordmark and the site's Inter typography on a near-black background. Its branding and text fit
+`assets/og-sqlstack-card.png` is an opaque 1200 × 630 sharing card using the original SQLStack
+mark and the site's Inter typography on a near-black background. Its branding and text fit
 inside the central 630px square so small thumbnail crops retain the complete message. The previous
-`assets/og-sqlstack.png` remains available for cached metadata. These use the original raster artwork,
+`assets/og-sqlstack-dark.png` and `assets/og-sqlstack.png` remain available for cached metadata. These use the original raster artwork,
 not replacement logos or SVG originals.
 
 Canonical and Open Graph/Twitter URLs target `https://sqlstack.io/`. Local previews can verify the
