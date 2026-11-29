@@ -69,15 +69,19 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
       await expect(layers.getByRole('link', { name: new RegExp(`^${name} `) })).toHaveAttribute('href', website);
     }
 
-    // Hovering a layer names its tool; leaving hides the name again.
+    // Every layer is named up front; hovering one dims the others until the pointer leaves.
     await page.setViewportSize({ width: 1280, height: 800 });
     const tide = layers.getByRole('link', { name: /^SQLTide / });
-    const label = tide.locator('.label');
-    await expect(label).toHaveCSS('opacity', '0');
+    const other = layers.getByRole('link', { name: /^SQLLoad / }).locator('.label');
+    await expect(tide).toHaveAccessibleName('SQLTide Streaming pipelines for ClickHouse');
+    await expect(tide.locator('.label')).toBeVisible();
+    await expect(other).toHaveCSS('opacity', '1');
     await tide.hover();
-    await expect(label).toHaveCSS('opacity', '1');
+    await expect(tide.locator('.label')).toHaveCSS('opacity', '1');
+    await expect(other).toHaveCSS('opacity', '0.35');
     await page.mouse.move(5, 5);
-    await expect(label).toHaveCSS('opacity', '0');
+    await expect(other).toHaveCSS('opacity', '1');
+    await expect(grid.getByRole('link', { name: 'SQLBuild', exact: true })).toHaveAccessibleDescription('SQL and Python transformations and orchestration. See what a change rebuilds before it runs.');
 
     for (const width of [320, 390, 700, 768, 1101, 1536]) {
       await page.setViewportSize({ width, height: 900 });

@@ -132,7 +132,7 @@ img { display: block; object-fit: contain; }
 
 /* Hero */
 .hero { border-bottom: 1px solid var(--line); overflow: hidden; }
-.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; min-height: min(640px, calc(100vh - 59px)); padding-block: 64px; }
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 48px; min-height: min(640px, calc(100vh - 59px)); padding-block: 64px; }
 h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-height: 1.02; letter-spacing: -.05em; font-weight: 800; text-wrap: balance; }
 .lede { max-width: 34em; margin: 28px 0 0; color: var(--muted); font-size: 19px; line-height: 1.5; }
 .lede strong { color: var(--ink); font-weight: 600; }
@@ -144,15 +144,18 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .actions-note { margin-left: 8px; color: var(--muted); font-size: 15px; }
 
 /* The stack: a canvas drawing plus one real link per layer laid over it. */
-.stack-visual { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; justify-self: start; }
+/* The stack takes what the labels leave free, about 320px. */
+.stack-visual { position: relative; width: clamp(280px, calc(100% - 320px), 460px); aspect-ratio: 1; justify-self: start; }
 .stack-visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stack-labels a { position: absolute; display: block; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .stack-labels a:focus-visible { outline: none; }
-.stack-labels .label { position: absolute; top: var(--label-y, 50%); left: var(--label-x, calc(100% + 18px)); display: flex; flex-direction: column; gap: 0; line-height: 1.25; white-space: nowrap; transform: translateY(-11px); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.stack-labels .label { position: absolute; top: var(--label-y, 50%); left: var(--label-x, calc(100% + 18px)); display: grid; grid-template-columns: 84px auto; align-items: baseline; gap: 10px; line-height: 1.25; white-space: nowrap; transform: translateY(-11px); transition: opacity .2s ease; pointer-events: none; }
 .stack-labels .label::before { content: ""; position: absolute; right: calc(100% + 8px); top: 11px; width: 14px; height: 1px; background: var(--accent); }
-.stack-labels .name { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); }
-.stack-labels .what { color: var(--muted); font-size: 14px; }
-.stack-labels a.is-active .label, .stack-labels a:focus-visible .label { opacity: 1; }
+.stack-labels .name { font-family: "Space Grotesk", sans-serif; font-size: 16px; font-weight: 700; color: var(--accent); }
+.stack-labels .what { color: var(--muted); font-size: 13.5px; }
+/* Every tool is named at a glance; hovering one dims the rest. */
+.stack-labels:has(a.is-active) .label { opacity: .35; }
+.stack-labels a.is-active .label { opacity: 1; }
 .stack-labels a:focus-visible .name { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Tools */
@@ -168,7 +171,8 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .tool-name { font-family: "Space Grotesk", sans-serif; font-size: 21px; font-weight: 700; }
 .tool-site { margin-left: auto; color: var(--muted); font-size: 13px; }
 .tool:hover .tool-site { color: var(--blue); }
-.tool-line { display: block; margin: 10px 0 20px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.tool-what { display: block; margin-top: 12px; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.45; }
+.tool-line { display: block; margin: 2px 0 20px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .tool .terminal { flex: 1; margin: 0 -24px; border-top: 1px solid var(--line); border-top-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 
 .terminal { margin: 0; padding: 18px 24px 20px; background: var(--code-bg); color: var(--code-fg); font-family: var(--mono); font-size: 11.5px; line-height: 1.65; }
@@ -212,15 +216,18 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 :root { --panel-hover: #f7f9fb; }
 :root[data-theme="dark"] { --panel-hover: #13161a; }
 
+@media (max-width: 1180px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding-block: 48px 40px; }
+  h1 { max-width: 12ch; }
+  .stack-visual { width: clamp(280px, calc(100% - 320px), 380px); }
+}
+
 @media (max-width: 1100px) {
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
   .tool-grid { grid-template-columns: minmax(0, 1fr); }
-  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding-block: 48px 40px; }
-  h1 { max-width: 12ch; }
-  .stack-visual { max-width: 380px; }
 }
 
 @media (max-width: 620px) {
@@ -228,8 +235,10 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
   .lede { margin-top: 20px; font-size: 17px; }
   .actions { margin-top: 28px; }
   .actions-note { flex-basis: 100%; margin: 4px 0 0; }
-  .stack-visual { max-width: 300px; margin-block: -24px; }
+  /* Big enough that neighbouring names never overlap. */
+  .stack-visual { width: clamp(230px, calc(100% - 90px), 300px); margin-block: -16px; }
   .stack-labels .name { font-size: 15px; }
+  .stack-labels .label { line-height: 1.1; }
   .stack-labels .label { transform: translateY(-9px); }
   .stack-labels .label::before { top: 9px; }
   .stack-labels .what { display: none; }
@@ -239,7 +248,3 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
   .terminal .ln { padding-left: min(var(--hang, 0), 6ch); text-indent: calc(-1 * min(var(--hang, 0), 6ch)); }
 }
 
-/* Without hover, show every name so the layers stay discoverable. */
-@media (hover: none) and (pointer: coarse) {
-  .stack-labels .label { opacity: .85; }
-}

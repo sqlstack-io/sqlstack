@@ -66,11 +66,11 @@
         <div class="stack-visual" data-stack>
           <canvas aria-hidden="true"></canvas>
           <nav class="stack-labels" aria-label="SQLStack tools">
-            <a href="https://sqlclean.io" data-layer="sqlclean" style="--accent: var(--sqlclean)"><span class="label"><span class="name">SQLClean</span> <span class="what">Lint and format SQL</span></span></a>
-            <a href="https://fensu.io/" data-layer="fensu" style="--accent: var(--fensu)"><span class="label"><span class="name">Fensu</span> <span class="what">Enforce code boundaries</span></span></a>
-            <a href="https://sqlbabel.io" data-layer="sqlbabel" style="--accent: var(--sqlbabel)"><span class="label"><span class="name">SQLBabel</span> <span class="what">Translate SQL, with evidence</span></span></a>
-            <a href="https://sqlbuild.com" data-layer="sqlbuild" style="--accent: var(--sqlbuild)"><span class="label"><span class="name">SQLBuild</span> <span class="what">Transform and orchestrate</span></span></a>
-            <a href="https://sqltide.io/" data-layer="sqltide" style="--accent: var(--sqltide)"><span class="label"><span class="name">SQLTide</span> <span class="what">Promote and roll back pipelines</span></span></a>
+            <a href="https://sqlclean.io" data-layer="sqlclean" style="--accent: var(--sqlclean)"><span class="label"><span class="name">SQLClean</span> <span class="what">SQL linter and formatter</span></span></a>
+            <a href="https://fensu.io/" data-layer="fensu" style="--accent: var(--fensu)"><span class="label"><span class="name">Fensu</span> <span class="what">Architecture rules for your codebase</span></span></a>
+            <a href="https://sqlbabel.io" data-layer="sqlbabel" style="--accent: var(--sqlbabel)"><span class="label"><span class="name">SQLBabel</span> <span class="what">Evidence-backed SQL translation</span></span></a>
+            <a href="https://sqlbuild.com" data-layer="sqlbuild" style="--accent: var(--sqlbuild)"><span class="label"><span class="name">SQLBuild</span> <span class="what">SQL and Python orchestration</span></span></a>
+            <a href="https://sqltide.io/" data-layer="sqltide" style="--accent: var(--sqltide)"><span class="label"><span class="name">SQLTide</span> <span class="what">Streaming pipelines for ClickHouse</span></span></a>
             <a href="https://sqlload.io" data-layer="sqlload" style="--accent: var(--sqlload)"><span class="label"><span class="name">SQLLoad</span> <span class="what">Load data into your warehouse</span></span></a>
           </nav>
         </div>
@@ -81,67 +81,73 @@
       <div class="shell">
         <h2 id="tools-title">Independent tools. Shared foundations.</h2>
         <div class="tool-grid">
-          <a class="tool sqlbuild" href="https://sqlbuild.com" aria-labelledby="sqlbuild-name" aria-describedby="sqlbuild-line">
+          <a class="tool sqlbuild" href="https://sqlbuild.com" aria-labelledby="sqlbuild-name" aria-describedby="sqlbuild-what sqlbuild-line">
             <span class="tool-head">
               <img class="logo-for-light" src="assets/icons/sqlbuild.png" width="28" height="28" alt="">
               <img class="logo-for-dark" src="assets/icons/sqlbuild-dark.png" width="28" height="28" alt="">
               <span class="tool-name" id="sqlbuild-name">SQLBuild</span>
               <span class="tool-site">sqlbuild.com <span aria-hidden="true">↗</span></span>
             </span>
-            <span class="tool-line" id="sqlbuild-line">Know what a change rebuilds before it runs.</span>
+            <span class="tool-what" id="sqlbuild-what">SQL and Python transformations and orchestration.</span>
+            <span class="tool-line" id="sqlbuild-line">See what a change rebuilds before it runs.</span>
 <pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqb plan --select daily_order_rollup+</span></span><span class="ln" style="--hang:0ch">Query changed (1)</span><span class="ln" style="--hang:4ch">└── daily_order_rollup                 <span class="note">rebuild last 14d, add column</span></span><span class="ln" style="--hang:16ch">    ├── policy  replay_on_change=bounded-14d</span><span class="ln" style="--hang:8ch">    ├── schema diff:</span><span class="ln" style="--hang:6ch">      <span class="ok">+ avg_order_cents   (added)</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:0ch">Upstream changed (1)</span><span class="ln" style="--hang:4ch">└── hourly_activity_with_daily_context <span class="note">rebuild last 14d</span></span><span class="ln" style="--hang:15ch">    └── cause  daily_order_rollup (query changed)</span></pre>
           </a>
 
-          <a class="tool sqltide" href="https://sqltide.io/" aria-labelledby="sqltide-name" aria-describedby="sqltide-line">
+          <a class="tool sqltide" href="https://sqltide.io/" aria-labelledby="sqltide-name" aria-describedby="sqltide-what sqltide-line">
             <span class="tool-head">
               <img src="assets/icons/sqltide.png" width="28" height="28" alt="">
               <span class="tool-name" id="sqltide-name">SQLTide</span>
               <span class="tool-site">sqltide.io <span aria-hidden="true">↗</span></span>
             </span>
-            <span class="tool-line" id="sqltide-line">Promote a pipeline, or roll it back.</span>
+            <span class="tool-what" id="sqltide-what">Streaming pipelines for ClickHouse.</span>
+            <span class="tool-line" id="sqltide-line">Declarative SQL. Instant promotion and rollback.</span>
 <pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqt deployment promote --latest</span></span><span class="ln" style="--hang:0ch">Promoting deployment <span class="arg">20261129T091123Z_4d42c3</span></span><span class="ln" style="--hang:0ch"><span class="ok strong">Promotion Complete</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cmd">sqt deployment rollback --previous</span></span><span class="ln" style="--hang:0ch"><span class="strong">Rollback Preview</span></span><span class="ln" style="--hang:0ch"><span class="dim">Target deployment:</span> <span class="arg">20261129T091117Z_64e563</span></span><span class="ln" style="--hang:0ch">Proceed with rollback? <span class="prompt">[y/N] y</span></span><span class="ln" style="--hang:0ch"><span class="ok strong">Rollback Complete</span></span></pre>
           </a>
 
-          <a class="tool sqlload" href="https://sqlload.io" aria-labelledby="sqlload-name" aria-describedby="sqlload-line">
+          <a class="tool sqlload" href="https://sqlload.io" aria-labelledby="sqlload-name" aria-describedby="sqlload-what sqlload-line">
             <span class="tool-head">
               <img class="wide" src="assets/icons/sqlload.png" width="34" height="28" alt="">
               <span class="tool-name" id="sqlload-name">SQLLoad</span>
               <span class="tool-site">sqlload.io <span aria-hidden="true">↗</span></span>
             </span>
+            <span class="tool-what" id="sqlload-what">Load data into your warehouse.</span>
             <span class="tool-line" id="sqlload-line">See the plan before any data moves.</span>
 <pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqlload plan -v</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:4ch">├── raw.app__orders                                 <span class="nw">create table</span></span><span class="ln" style="--hang:20ch">│   ├── order_id    int             -&gt; BIGINT</span><span class="ln" style="--hang:20ch">│   ├── customer_id int             -&gt; BIGINT</span><span class="ln" style="--hang:20ch">│   ├── status      text            -&gt; VARCHAR</span><span class="ln" style="--hang:20ch">│   ├── total       decimal(12,2)   <span class="nw">-&gt; <span class="ok">DECIMAL(12,2)</span></span></span><span class="ln" style="--hang:20ch">│   ├── created_at  timestamp_tz    <span class="nw">-&gt; TIMESTAMP WITH TIME ZONE</span></span><span class="ln" style="--hang:4ch"><span class="dim">│   …</span></span><span class="ln" style="--hang:8ch">│   └── + _sqlload_load_id, _loaded_at</span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span></pre>
           </a>
 
-          <a class="tool sqlclean" href="https://sqlclean.io" aria-labelledby="sqlclean-name" aria-describedby="sqlclean-line">
+          <a class="tool sqlclean" href="https://sqlclean.io" aria-labelledby="sqlclean-name" aria-describedby="sqlclean-what sqlclean-line">
             <span class="tool-head">
               <img class="logo-for-light" src="assets/icons/sqlclean.png" width="28" height="28" alt="">
               <img class="logo-for-dark" src="assets/icons/sqlclean-dark.png" width="28" height="28" alt="">
               <span class="tool-name" id="sqlclean-name">SQLClean</span>
               <span class="tool-site">sqlclean.io <span aria-hidden="true">↗</span></span>
             </span>
+            <span class="tool-what" id="sqlclean-what">SQL linter and formatter.</span>
             <span class="tool-line" id="sqlclean-line">Catch SQL that looks right but isn't.</span>
 <pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqlclean check</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:2ch"><span class="bad">error[SQLCLEAN001]</span>: Comparison with NULL is never true</span><span class="ln" style="--hang:6ch">  --&gt; models/open_orders.sql:4:22</span><span class="ln" style="--hang:4ch">   |</span><span class="ln" style="--hang:1ch"> 4 | WHERE o.cancelled_at = NULL</span><span class="ln" style="--hang:26ch">   |                      <span class="bad">^</span></span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> Use IS NULL or IS NOT NULL when testing for NULL.</span><span class="ln" style="--hang:9ch">  <span class="dim">= fix:</span> available with <span class="nw">`sqlclean fix --unsafe-fixes`</span></span></pre>
           </a>
 
-          <a class="tool fensu" href="https://fensu.io/" aria-labelledby="fensu-name" aria-describedby="fensu-line">
+          <a class="tool fensu" href="https://fensu.io/" aria-labelledby="fensu-name" aria-describedby="fensu-what fensu-line">
             <span class="tool-head">
               <img class="wide logo-for-light" src="assets/icons/fensu.png" width="34" height="28" alt="">
               <img class="wide logo-for-dark" src="assets/icons/fensu-dark.png" width="34" height="28" alt="">
               <span class="tool-name" id="fensu-name">Fensu</span>
               <span class="tool-site">fensu.io <span aria-hidden="true">↗</span></span>
             </span>
+            <span class="tool-what" id="fensu-what">Architecture rules for your codebase.</span>
             <span class="tool-line" id="fensu-line">Stop an import crossing a boundary.</span>
 <pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cm"># src/shop/orders/main/submit.py</span></span><span class="ln" style="--hang:0ch"><span class="kw">from</span> shop.inventory._helpers.reserve <span class="kw">import</span> reserve</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:8ch"><span class="bad">FFL102</span>  import 'shop.inventory._helpers.reserve' reaches into internal structure of 'shop.inventory'</span><span class="ln" style="--hang:5ch"> --&gt; src/shop/orders/main/submit.py:1:0</span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> Import from classes, models, types, constants, exceptions, or a thin main/ entry.</span></pre>
           </a>
 
-          <a class="tool sqlbabel" href="https://sqlbabel.io" aria-labelledby="sqlbabel-name" aria-describedby="sqlbabel-line">
+          <a class="tool sqlbabel" href="https://sqlbabel.io" aria-labelledby="sqlbabel-name" aria-describedby="sqlbabel-what sqlbabel-line">
             <span class="tool-head">
               <img class="logo-for-light" src="assets/icons/sqlbabel.png" width="28" height="28" alt="">
               <img class="logo-for-dark" src="assets/icons/sqlbabel-dark.png" width="28" height="28" alt="">
               <span class="tool-name" id="sqlbabel-name">SQLBabel</span>
               <span class="tool-site">sqlbabel.io <span aria-hidden="true">↗</span></span>
             </span>
-            <span class="tool-line" id="sqlbabel-line">Translate SQL, or say exactly why not.</span>
+            <span class="tool-what" id="sqlbabel-what">Evidence-backed SQL translation.</span>
+            <span class="tool-line" id="sqlbabel-line">Verified results, or a clear no.</span>
 <pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqlbabel check orders.sql</span></span><span class="ln" style="--hang:2ch"><span class="bad">error[SBL0203]</span>: QUALIFY needs a window function</span><span class="ln" style="--hang:5ch"> --&gt; orders.sql:5:1</span><span class="ln" style="--hang:3ch">  |</span><span class="ln" style="--hang:0ch">5 | QUALIFY revenue &gt; 100</span><span class="ln" style="--hang:4ch">  | <span class="bad">^^^^^^^^^^^^^^^^^^^^^</span> QUALIFY is used without a window</span><span class="ln" style="--hang:6ch">  |   function in the SELECT list or QUALIFY</span><span class="ln" style="--hang:3ch">  |</span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> move the condition to WHERE or HAVING</span></pre>
           </a>
         </div>
