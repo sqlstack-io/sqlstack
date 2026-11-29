@@ -1,11 +1,12 @@
-// The hero stack: six dot-shaded discs turning slowly, one per tool.
+// The hero stacks: dot-shaded discs turning slowly, one per tool.
 // Each layer has a real link laid over it, so hover, click and keyboard focus
-// all come from the links; the canvas only draws.
+// all come from the links; the canvas only draws. A tool in both stacks lights
+// up in both.
 (() => {
   const TILT = 0.42; // camera elevation in radians
   const SIN = Math.sin(TILT);
   const COS = Math.cos(TILT);
-  const HEIGHT = 0.12; // disc thickness, in units of the bottom radius
+  const HEIGHT = 0.12; // disc thickness, in units of the base radius
   const GAP = 0.105;
   const TURN_SECONDS = 48;
   const SPOKES = 96;
@@ -38,13 +39,14 @@
     const layers = links.map((link, i) => ({
       link,
       // Like the mark: a column of discs on a wider base.
-      radius: i === count - 1 ? 1 : 0.8 + (0.06 * i) / (count - 2),
+      radius: i === count - 1 ? 1 : 0.8 + (0.06 * i) / Math.max(1, count - 2),
       top: -total / 2 + i * (HEIGHT + GAP),
       glow: 0,
       target: 0,
     }));
 
-    let size = 0;
+    let width = 0;
+    let height = 0;
     let scale = 0;
     let cx = 0;
     let cy = 0;
@@ -66,15 +68,19 @@
     }
 
     function layout() {
-      size = root.clientWidth;
-      if (!size) return;
+      width = root.clientWidth;
+      height = root.clientHeight;
+      if (!width) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
-      scale = size * 0.35;
-      cx = size * 0.36;
-      cy = size * 0.5;
-      const labelX = cx + scale + 22;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      scale = width * 0.4;
+      cx = width / 2;
+      // Stand every stack on the same floor, whatever its height.
+      const floor = width * 0.86;
+      cy = floor - scale * ((total / 2) * COS + SIN);
+      const caption = floor + 14;
+      root.style.setProperty('--caption-y', `${caption}px`);
       // Each link spans its layer, from where the layer above hides it to its own front edge.
       let edge = cy + scale * (layers[0].top * COS - layers[0].radius * SIN);
       for (const layer of layers) {
@@ -86,17 +92,16 @@
           top: `${edge}px`,
           height: `${bottom - edge}px`,
         });
-        const side = cy + scale * ((layer.top + HEIGHT / 2) * COS + layer.radius * SIN);
-        layer.link.style.setProperty('--label-x', `${labelX - (cx - half)}px`);
-        layer.link.style.setProperty('--label-y', `${side - edge}px`);
+        layer.link.style.setProperty('--label-x', `${half}px`);
+        layer.link.style.setProperty('--label-y', `${caption - edge}px`);
         edge = bottom;
       }
     }
 
     function draw() {
-      if (!size) return;
+      if (!width) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, size, size);
+      ctx.clearRect(0, 0, width, height);
       const lit = Math.max(...layers.map((layer) => layer.glow));
       const dot = scale / 165;
 
@@ -183,8 +188,8 @@
       }
       last = now;
       if (moving()) angle += (elapsed / 1000) * ((Math.PI * 2) / TURN_SECONDS);
-      const step = reduced.matches ? 1 : Math.min(1, elapsed / 160);
-      for (const layer of layers) layer.glow += (layer.target - layer.glow) * (reduced.matches ? 1 : step || 0.2);
+      const step = reduced.matches ? 1 : Math.min(1, elapsed / 160) || 0.2;
+      for (const layer of layers) layer.glow += (layer.target - layer.glow) * step;
       draw();
       if (moving() || settling()) frame = requestAnimationFrame(tick);
       else last = 0;
@@ -194,19 +199,23 @@
       if (!frame) frame = requestAnimationFrame(tick);
     }
 
-    function setActive(active) {
+    // The tool being pointed at, in this stack or the other one.
+    document.addEventListener('stack:active', ({ detail }) => {
       for (const layer of layers) {
-        layer.target = layer.link === active ? 1 : 0;
-        layer.link.classList.toggle('is-active', layer.link === active);
+        layer.target = layer.link.dataset.layer === detail.tool ? 1 : 0;
+        layer.link.classList.toggle('is-active', layer.link === detail.link);
       }
       wake();
-    }
+    });
 
+    const announce = (link) => {
+      document.dispatchEvent(new CustomEvent('stack:active', { detail: { tool: link?.dataset.layer ?? null, link } }));
+    };
     for (const layer of layers) {
-      layer.link.addEventListener('pointerenter', () => setActive(layer.link));
-      layer.link.addEventListener('pointerleave', () => setActive(null));
-      layer.link.addEventListener('focus', () => setActive(layer.link));
-      layer.link.addEventListener('blur', () => setActive(null));
+      layer.link.addEventListener('pointerenter', () => announce(layer.link));
+      layer.link.addEventListener('pointerleave', () => announce(null));
+      layer.link.addEventListener('focus', () => announce(layer.link));
+      layer.link.addEventListener('blur', () => announce(null));
     }
 
     new ResizeObserver(() => {

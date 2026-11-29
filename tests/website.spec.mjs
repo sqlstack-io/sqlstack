@@ -63,25 +63,31 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(page.getByRole('link', { name: 'SQLStack on GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/sqlstack-io');
 
     const grid = page.locator('.tool-grid');
-    const layers = page.getByRole('navigation', { name: 'SQLStack tools' });
+    const batch = page.getByRole('navigation', { name: 'Batch tools' });
+    const streaming = page.getByRole('navigation', { name: 'Streaming tools' });
     for (const [name, website] of tools) {
-      await expect(grid.getByRole('link', { name, exact: true })).toHaveAttribute('href', website);
-      await expect(layers.getByRole('link', { name: new RegExp(`^${name} `) })).toHaveAttribute('href', website);
+      await expect(grid.getByRole('link', { name: `${name} website`, exact: true })).toHaveAttribute('href', website);
+      await expect(grid.getByRole('link', { name: new RegExp(`^${name} docs: `) })).toHaveAttribute('href', new RegExp(`^${website.replace(/\/$/, '')}/docs/`));
+      const layer = (name === 'SQLTide' ? streaming : batch).getByRole('link', { name: new RegExp(`^${name} `) });
+      await expect(layer).toHaveAttribute('href', website);
     }
+    await expect(batch.getByRole('link')).toHaveCount(5);
+    await expect(streaming.getByRole('link')).toHaveCount(3);
+    await expect(streaming.getByRole('link', { name: /^SQLBuild / })).toHaveCount(0);
 
-    // Every layer is named up front; hovering one dims the others until the pointer leaves.
+    // A layer's name shows only while it is pointed at, in place of its stack's caption.
     await page.setViewportSize({ width: 1280, height: 800 });
-    const tide = layers.getByRole('link', { name: /^SQLTide / });
-    const other = layers.getByRole('link', { name: /^SQLLoad / }).locator('.label');
+    const tide = streaming.getByRole('link', { name: /^SQLTide / });
+    const caption = page.locator('.stack-visual', { has: streaming }).locator('.stack-caption');
     await expect(tide).toHaveAccessibleName('SQLTide Streaming pipelines for ClickHouse');
-    await expect(tide.locator('.label')).toBeVisible();
-    await expect(other).toHaveCSS('opacity', '1');
+    await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
+    await expect(caption).toHaveText('Streaming');
     await tide.hover();
     await expect(tide.locator('.label')).toHaveCSS('opacity', '1');
-    await expect(other).toHaveCSS('opacity', '0.35');
+    await expect(caption).toHaveCSS('opacity', '0');
     await page.mouse.move(5, 5);
-    await expect(other).toHaveCSS('opacity', '1');
-    await expect(grid.getByRole('link', { name: 'SQLBuild', exact: true })).toHaveAccessibleDescription('SQL and Python transformations and orchestration. See what a change rebuilds before it runs.');
+    await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
+    await expect(page.getByRole('article', { name: 'SQLBuild', exact: true })).toHaveAccessibleDescription(/^SQL and Python transformations and orchestration\. /);
 
     for (const width of [320, 390, 700, 768, 1101, 1536]) {
       await page.setViewportSize({ width, height: 900 });
@@ -94,7 +100,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#tools$/);
     await page.keyboard.press('Tab');
-    await expect(grid.getByRole('link', { name: 'SQLBuild', exact: true })).toBeFocused();
+    await expect(grid.getByRole('link', { name: 'SQLBuild website', exact: true })).toBeFocused();
   }
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sqlstack.io/');
@@ -152,7 +158,7 @@ for (const motion of ['no-preference', 'reduce']) {
   test(`the stack ${motion === 'reduce' ? 'holds still' : 'turns'} with prefers-reduced-motion: ${motion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('/');
-    const canvas = page.locator('.stack-visual canvas');
+    const canvas = page.locator('.stack-visual canvas').first();
     const frame = () => canvas.evaluate((element) => element.toDataURL());
     await page.waitForTimeout(300);
     const first = await frame();
