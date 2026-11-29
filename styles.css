@@ -162,7 +162,8 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .tools { padding: 96px 0 72px; scroll-margin-top: 0; }
 .tools h2 { margin: 0 0 40px; font-size: clamp(30px, 3vw, 44px); font-weight: 750; line-height: 1.1; letter-spacing: -.04em; }
 .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-.tool { display: flex; flex-direction: column; min-width: 0; padding: 24px 24px 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); background: var(--background); }
+/* Each card spans four rows of the grid, so names, lines and snippets start level across a row. */
+.tool { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: 24px 24px 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); background: var(--background); }
 .tool-head { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
 .tool-head:hover { text-decoration: none; }
 .tool-head:hover .tool-name { text-decoration: underline; text-underline-offset: 4px; }
