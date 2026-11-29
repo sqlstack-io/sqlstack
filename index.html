@@ -3,31 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Rust-backed SQL and Python tools for data engineers. Compile-time checks, tested behaviour and enforceable architecture.">
+  <meta name="description" content="Independent tools grounded in software engineering fundamentals, so data engineers can keep pace with the frontier without breaking what works.">
   <meta name="theme-color" content="#ffffff">
-  <title>SQLStack | Your data stack. Engineered to change.</title>
+  <title>SQLStack | The Data Stack for Engineers of the Future</title>
   <link rel="canonical" href="https://sqlstack.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SQLStack">
-  <meta property="og:title" content="SQLStack | Your data stack. Engineered to change.">
-  <meta property="og:description" content="Rust-backed SQL and Python tools for data engineers. Compile-time checks, tested behaviour and enforceable architecture.">
+  <meta property="og:title" content="SQLStack | The Data Stack for Engineers of the Future">
+  <meta property="og:description" content="Independent tools grounded in software engineering fundamentals, so data engineers can keep pace with the frontier without breaking what works.">
   <meta property="og:url" content="https://sqlstack.io/">
   <meta property="og:image" content="https://sqlstack.io/assets/og-sqlstack-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="SQLStack. Your data stack. Engineered for safer change. Rust-backed SQL and Python tools for data engineers.">
+  <meta property="og:image:alt" content="SQLStack. The Data Stack for Engineers of the Future. Writing SQL is no longer the hard part. Knowing it's right is.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SQLStack | Your data stack. Engineered to change.">
-  <meta name="twitter:description" content="Rust-backed SQL and Python tools for data engineers. Compile-time checks, tested behaviour and enforceable architecture.">
+  <meta name="twitter:title" content="SQLStack | The Data Stack for Engineers of the Future">
+  <meta name="twitter:description" content="Independent tools grounded in software engineering fundamentals, so data engineers can keep pace with the frontier without breaking what works.">
   <meta name="twitter:image" content="https://sqlstack.io/assets/og-sqlstack-card.png">
-  <meta name="twitter:image:alt" content="SQLStack. Your data stack. Engineered for safer change. Rust-backed SQL and Python tools for data engineers.">
+  <meta name="twitter:image:alt" content="SQLStack. The Data Stack for Engineers of the Future. Writing SQL is no longer the hard part. Knowing it's right is.">
   <link rel="icon" href="assets/favicon-32.png?v=2" type="image/png" sizes="32x32" data-favicon>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
+  <script src="stack.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#tools">Skip to tools</a>
@@ -49,109 +51,133 @@
     </div>
   </header>
 
-  <main class="shell">
+  <main>
     <section class="hero" aria-labelledby="headline">
-      <h1 id="headline"><span>Your data stack.</span> <span>Engineered for safer change.</span></h1>
-      <p class="lede">Rust-backed SQL and Python tools for data engineers.</p>
-      <p class="principles">Compile-time checks, built-in testing and enforceable architecture.</p>
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <h1 id="headline">The Data Stack for Engineers of the Future</h1>
+          <p class="lede"><strong>Writing SQL is no longer the hard part. Knowing it's right is.</strong> Independent tools grounded in software engineering fundamentals, so you can keep pace with the frontier without breaking what works.</p>
+          <div class="actions">
+            <a class="button primary" href="#tools">Explore the tools</a>
+            <a class="button" href="https://github.com/sqlstack-io">GitHub <span aria-hidden="true">↗</span></a>
+            <span class="actions-note">Use one, or use them all.</span>
+          </div>
+        </div>
+        <div class="stacks">
+          <div class="stack-visual" data-stack>
+            <canvas aria-hidden="true"></canvas>
+            <p class="stack-caption" aria-hidden="true">Batch</p>
+            <nav class="stack-labels" aria-label="Batch tools">
+              <a href="https://sqlclean.io" data-layer="sqlclean" style="--accent: var(--sqlclean)"><span class="label"><span class="name">SQLClean</span> <span class="what">SQL linter and formatter</span></span></a>
+              <a href="https://fensu.io/" data-layer="fensu" style="--accent: var(--fensu)"><span class="label"><span class="name">Fensu</span> <span class="what">Architecture rules for your codebase</span></span></a>
+              <a href="https://sqlbabel.io" data-layer="sqlbabel" style="--accent: var(--sqlbabel)"><span class="label"><span class="name">SQLBabel</span> <span class="what">Evidence-backed SQL translation</span></span></a>
+              <a href="https://sqlbuild.com" data-layer="sqlbuild" style="--accent: var(--sqlbuild)"><span class="label"><span class="name">SQLBuild</span> <span class="what">SQL and Python orchestration</span></span></a>
+              <a href="https://sqlload.io" data-layer="sqlload" style="--accent: var(--sqlload)"><span class="label"><span class="name">SQLLoad</span> <span class="what">Load data into your warehouse</span></span></a>
+            </nav>
+          </div>
+          <div class="stack-visual" data-stack>
+            <canvas aria-hidden="true"></canvas>
+            <p class="stack-caption" aria-hidden="true">Streaming</p>
+            <nav class="stack-labels" aria-label="Streaming tools">
+              <a href="https://sqlclean.io" data-layer="sqlclean" style="--accent: var(--sqlclean)"><span class="label"><span class="name">SQLClean</span> <span class="what">SQL linter and formatter</span></span></a>
+              <a href="https://sqlbabel.io" data-layer="sqlbabel" style="--accent: var(--sqlbabel)"><span class="label"><span class="name">SQLBabel</span> <span class="what">Evidence-backed SQL translation</span></span></a>
+              <a href="https://sqltide.io/" data-layer="sqltide" style="--accent: var(--sqltide)"><span class="label"><span class="name">SQLTide</span> <span class="what">Streaming pipelines for ClickHouse</span></span></a>
+            </nav>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <div id="tools" tabindex="-1" aria-label="SQLStack tools">
-      <section class="tool-row" aria-labelledby="transform-title">
-        <div class="category">
-          <p class="eyebrow">01 / Transform</p>
-          <h2 id="transform-title">Build your data.</h2>
-          <p>Turn raw data into trusted transformations.</p>
-        </div>
-        <div class="cards">
-          <article class="product sqlbuild" aria-labelledby="sqlbuild-name">
-            <img class="product-icon logo-for-light" src="assets/icons/sqlbuild.png" width="52" height="52" alt="">
-            <img class="product-icon logo-for-dark" src="assets/icons/sqlbuild-dark.png" width="52" height="52" alt="">
-            <div class="product-content">
-              <h3 id="sqlbuild-name">SQLBuild</h3>
-              <p>SQL / Python transformations and orchestration.</p>
-              <div class="product-links">
-                <a href="https://sqlbuild.com" aria-label="SQLBuild website">Website <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/sqlstack-io/sqlbuild" aria-label="SQLBuild on GitHub">GitHub <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
+    <section id="tools" class="tools" tabindex="-1" aria-labelledby="tools-title">
+      <div class="shell">
+        <h2 id="tools-title">Independent tools. Shared foundations.</h2>
+        <div class="tool-grid">
+          <article class="tool sqlbuild" aria-labelledby="sqlbuild-name" aria-describedby="sqlbuild-what sqlbuild-line">
+            <a class="tool-head" href="https://sqlbuild.com" aria-label="SQLBuild website">
+              <img class="logo-for-light" src="assets/icons/sqlbuild.png" width="28" height="28" alt="">
+              <img class="logo-for-dark" src="assets/icons/sqlbuild-dark.png" width="28" height="28" alt="">
+              <span class="tool-name" id="sqlbuild-name">SQLBuild</span>
+              <span class="tool-site">sqlbuild.com <span aria-hidden="true">↗</span></span>
+            </a>
+            <span class="tool-what" id="sqlbuild-what">SQL and Python transformations and orchestration.</span>
+            <span class="tool-line" id="sqlbuild-line">Turn your team&#39;s conventions into compile errors.</span>
+<a class="snippet" href="https://sqlbuild.com/docs/concepts/rules/" aria-label="SQLBuild docs: Custom rules"><pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cm"># rules/layers.py</span></span><span class="ln" style="--hang:0ch"><span class="fn">@</span><span class="fn">rule</span>(</span><span class="ln" style="--hang:4ch">    <span class="arg">code</span>=<span class="str">&quot;XSQBRARCH001&quot;</span>,</span><span class="ln" style="--hang:4ch">    <span class="arg">message</span>=<span class="str">&quot;Marts must read sources through staging&quot;</span>,</span><span class="ln" style="--hang:4ch">    <span class="dim">…</span></span><span class="ln" style="--hang:0ch">)</span><span class="ln" style="--hang:4ch"><span class="kw">def</span> <span class="fn">marts_use_staging</span>(<span class="dim">…</span>): <span class="dim">…</span></span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cmd">sqb compile</span></span><span class="ln" style="--hang:2ch"><span class="bad">error[XSQBRARCH001]</span>: Marts must read sources through staging</span><span class="ln" style="--hang:6ch">  --&gt; models/marts/daily_revenue.sql:24:1</span><span class="ln" style="--hang:7ch">  24 | INNER JOIN __source(&quot;raw__payments&quot;) p ON <span class="dim">…</span></span><span class="ln" style="--hang:0ch">     | <span class="bad">^</span></span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> Reference a staging model with __ref() instead.</span></pre><span class="snippet-hint" aria-hidden="true">Docs →</span></a>
           </article>
-          <article class="product sqltide" aria-labelledby="sqltide-name">
-            <img class="product-icon" src="assets/icons/sqltide.png" width="52" height="52" alt="">
-            <div class="product-content">
-              <h3 id="sqltide-name">SQLTide</h3>
-              <p>Streaming pipelines for ClickHouse. Build and check new versions before promotion.</p>
-              <div class="product-links">
-                <a href="https://sqltide.io/" aria-label="SQLTide website">Website <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/sqlstack-io/sqltide" aria-label="SQLTide on GitHub">GitHub <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-          </article>
-          <article class="product sqlload" aria-labelledby="sqlload-name">
-            <img class="product-icon" src="assets/icons/sqlload.png" width="52" height="52" alt="">
-            <div class="product-content">
-              <h3 id="sqlload-name">SQLLoad</h3>
-              <p><span class="text-line">Load data into your warehouse.</span> See the plan before any data moves.</p>
-              <div class="product-links">
-                <a href="https://sqlload.io" aria-label="SQLLoad website">Website <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/sqlstack-io/sqlload" aria-label="SQLLoad on GitHub">GitHub <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
 
-      <section class="tool-row" aria-labelledby="check-title">
-        <div class="category">
-          <p class="eyebrow">02 / Check</p>
-          <h2 id="check-title">Keep it sound.</h2>
-          <p>Catch issues early and<br class="desktop-break"> keep your code healthy.</p>
+          <article class="tool sqltide" aria-labelledby="sqltide-name" aria-describedby="sqltide-what sqltide-line">
+            <a class="tool-head" href="https://sqltide.io/" aria-label="SQLTide website">
+              <img src="assets/icons/sqltide.png" width="28" height="28" alt="">
+              <span class="tool-name" id="sqltide-name">SQLTide</span>
+              <span class="tool-site">sqltide.io <span aria-hidden="true">↗</span></span>
+            </a>
+            <span class="tool-what" id="sqltide-what">Streaming pipelines for ClickHouse.</span>
+            <span class="tool-line" id="sqltide-line">Declarative SQL. Instant promotion and rollback.</span>
+<a class="snippet" href="https://sqltide.io/docs/concepts/deployments/#promote" aria-label="SQLTide docs: Promotion and rollback"><pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqt deployment promote --latest</span></span><span class="ln" style="--hang:0ch">Promoting deployment <span class="arg">20261129T091123Z_4d42c3</span></span><span class="ln" style="--hang:0ch"><span class="ok strong">Promotion Complete</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cmd">sqt deployment rollback --previous</span></span><span class="ln" style="--hang:0ch"><span class="strong">Rollback Preview</span></span><span class="ln" style="--hang:0ch"><span class="dim">Target deployment:</span> <span class="arg">20261129T091117Z_64e563</span></span><span class="ln" style="--hang:0ch">Proceed with rollback? <span class="prompt">[y/N] y</span></span><span class="ln" style="--hang:0ch"><span class="ok strong">Rollback Complete</span></span></pre><span class="snippet-hint" aria-hidden="true">Docs →</span></a>
+          </article>
+
+          <article class="tool sqlload" aria-labelledby="sqlload-name" aria-describedby="sqlload-what sqlload-line">
+            <a class="tool-head" href="https://sqlload.io" aria-label="SQLLoad website">
+              <img class="wide" src="assets/icons/sqlload.png" width="34" height="28" alt="">
+              <span class="tool-name" id="sqlload-name">SQLLoad</span>
+              <span class="tool-site">sqlload.io <span aria-hidden="true">↗</span></span>
+            </a>
+            <span class="tool-what" id="sqlload-what">Load data into your warehouse.</span>
+            <span class="tool-line" id="sqlload-line">No hidden state. Your warehouse is the state.</span>
+<a class="snippet" href="https://sqlload.io/docs/concepts/cursors/" aria-label="SQLLoad docs: Cursors and state"><pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqlload plan</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:8ch">    └── EVENTS   <span class="dim">…</span>  dt ≥ 2026-11-28 <span class="ok">(max)</span> <span class="dim">…</span></span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cm"># the files now hold amount as decimal(14,4)</span></span><span class="ln" style="--hang:0ch"><span class="cmd">sqlload plan</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:4ch">└── RAW.EVENTS</span><span class="ln" style="--hang:16ch">    ├── reason  <span class="bad">AMOUNT decimal(12,2) -&gt; decimal(14,4) needs a table rebuild</span> <span class="dim">…</span></span><span class="ln" style="--hang:16ch">    └── fix     sqlload load events <span class="nw">--allow-type-change-rebuild</span></span></pre><span class="snippet-hint" aria-hidden="true">Docs →</span></a>
+          </article>
+
+          <article class="tool sqlclean" aria-labelledby="sqlclean-name" aria-describedby="sqlclean-what sqlclean-line">
+            <a class="tool-head" href="https://sqlclean.io" aria-label="SQLClean website">
+              <img class="logo-for-light" src="assets/icons/sqlclean.png" width="28" height="28" alt="">
+              <img class="logo-for-dark" src="assets/icons/sqlclean-dark.png" width="28" height="28" alt="">
+              <span class="tool-name" id="sqlclean-name">SQLClean</span>
+              <span class="tool-site">sqlclean.io <span aria-hidden="true">↗</span></span>
+            </a>
+            <span class="tool-what" id="sqlclean-what">SQL linter and formatter.</span>
+            <span class="tool-line" id="sqlclean-line">Catch SQL that looks right but isn't.</span>
+<a class="snippet" href="https://sqlclean.io/docs/rules/overview/" aria-label="SQLClean docs: Rules"><pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqlclean check</span></span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:2ch"><span class="bad">error[SQLCLEAN001]</span>: Comparison with NULL is never true</span><span class="ln" style="--hang:6ch">  --&gt; models/open_orders.sql:4:22</span><span class="ln" style="--hang:4ch">   |</span><span class="ln" style="--hang:1ch"> 4 | WHERE o.cancelled_at = NULL</span><span class="ln" style="--hang:26ch">   |                      <span class="bad">^</span></span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> Use IS NULL or IS NOT NULL when testing for NULL.</span><span class="ln" style="--hang:9ch">  <span class="dim">= fix:</span> available with <span class="nw">`sqlclean fix --unsafe-fixes`</span></span></pre><span class="snippet-hint" aria-hidden="true">Docs →</span></a>
+          </article>
+
+          <article class="tool fensu" aria-labelledby="fensu-name" aria-describedby="fensu-what fensu-line">
+            <a class="tool-head" href="https://fensu.io/" aria-label="Fensu website">
+              <img class="wide logo-for-light" src="assets/icons/fensu.png" width="34" height="28" alt="">
+              <img class="wide logo-for-dark" src="assets/icons/fensu-dark.png" width="34" height="28" alt="">
+              <span class="tool-name" id="fensu-name">Fensu</span>
+              <span class="tool-site">fensu.io <span aria-hidden="true">↗</span></span>
+            </a>
+            <span class="tool-what" id="fensu-what">Architecture rules for your codebase.</span>
+            <span class="tool-line" id="fensu-line">Stop an import crossing a boundary.</span>
+<a class="snippet" href="https://fensu.io/docs/concepts/architecture-model/" aria-label="Fensu docs: The architecture model"><pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cm"># src/shop/orders/main/submit.py</span></span><span class="ln" style="--hang:0ch"><span class="kw">from</span> shop.inventory._helpers.reserve <span class="kw">import</span> reserve</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:8ch"><span class="bad">FFL102</span>  import 'shop.inventory._helpers.reserve' reaches into internal structure of 'shop.inventory'</span><span class="ln" style="--hang:5ch"> --&gt; src/shop/orders/main/submit.py:1:0</span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> Import from classes, models, types, constants, exceptions, or a thin main/ entry.</span></pre><span class="snippet-hint" aria-hidden="true">Docs →</span></a>
+          </article>
+
+          <article class="tool sqlbabel" aria-labelledby="sqlbabel-name" aria-describedby="sqlbabel-what sqlbabel-line">
+            <a class="tool-head" href="https://sqlbabel.io" aria-label="SQLBabel website">
+              <img class="logo-for-light" src="assets/icons/sqlbabel.png" width="28" height="28" alt="">
+              <img class="logo-for-dark" src="assets/icons/sqlbabel-dark.png" width="28" height="28" alt="">
+              <span class="tool-name" id="sqlbabel-name">SQLBabel</span>
+              <span class="tool-site">sqlbabel.io <span aria-hidden="true">↗</span></span>
+            </a>
+            <span class="tool-what" id="sqlbabel-what">Evidence-backed SQL translation.</span>
+            <span class="tool-line" id="sqlbabel-line">Verified results, or a clear no.</span>
+<a class="snippet" href="https://sqlbabel.io/docs/diagnostics/reference/" aria-label="SQLBabel docs: Diagnostics"><pre class="terminal" aria-hidden="true"><span class="ln" style="--hang:0ch"><span class="cmd">sqlbabel check orders.sql</span></span><span class="ln" style="--hang:2ch"><span class="bad">error[SBL0203]</span>: QUALIFY needs a window function</span><span class="ln" style="--hang:5ch"> --&gt; orders.sql:5:1</span><span class="ln" style="--hang:3ch">  |</span><span class="ln" style="--hang:0ch">5 | QUALIFY revenue &gt; 100</span><span class="ln" style="--hang:4ch">  | <span class="bad">^^^^^^^^^^^^^^^^^^^^^</span> QUALIFY is used without a window</span><span class="ln" style="--hang:6ch">  |   function in the SELECT list or QUALIFY</span><span class="ln" style="--hang:3ch">  |</span><span class="ln" style="--hang:10ch">  <span class="dim">= help:</span> move the condition to WHERE or HAVING</span></pre><span class="snippet-hint" aria-hidden="true">Docs →</span></a>
+          </article>
         </div>
-        <div class="cards">
-          <article class="product sqlclean" aria-labelledby="sqlclean-name">
-            <img class="product-icon logo-for-light" src="assets/icons/sqlclean.png" width="52" height="52" alt="">
-            <img class="product-icon logo-for-dark" src="assets/icons/sqlclean-dark.png" width="52" height="52" alt="">
-            <div class="product-content">
-              <h3 id="sqlclean-name">SQLClean</h3>
-              <p><span class="text-line">SQL linting and formatting.</span> Lint 10,000 files in <a href="https://sqlclean.io/docs/benchmarks/">under a second.</a></p>
-              <div class="product-links">
-                <a href="https://sqlclean.io" aria-label="SQLClean website">Website <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/sqlstack-io/sqlclean" aria-label="SQLClean on GitHub">GitHub <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-          </article>
-          <article class="product fensu" aria-labelledby="fensu-name">
-            <img class="product-icon logo-for-light" src="assets/icons/fensu.png" width="52" height="52" alt="">
-            <img class="product-icon logo-for-dark" src="assets/icons/fensu-dark.png" width="52" height="52" alt="">
-            <div class="product-content">
-              <h3 id="fensu-name">Fensu</h3>
-              <p>Enforce code boundaries and repository structure.</p>
-              <div class="product-links">
-                <a href="https://fensu.io/" aria-label="Fensu website">Website <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/sqlstack-io/fensu" aria-label="Fensu on GitHub">GitHub <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-          </article>
-          <article class="product sqlbabel" aria-labelledby="sqlbabel-name">
-            <img class="product-icon logo-for-light" src="assets/icons/sqlbabel.png" width="52" height="52" alt="">
-            <img class="product-icon logo-for-dark" src="assets/icons/sqlbabel-dark.png" width="52" height="52" alt="">
-            <div class="product-content">
-              <h3 id="sqlbabel-name">SQLBabel</h3>
-              <p><span class="text-line">Evidence-backed SQL translation.</span> Verified results, or a clear no.</p>
-              <div class="product-links">
-                <a href="https://sqlbabel.io" aria-label="SQLBabel website">Website <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/sqlstack-io/sqlbabel" aria-label="SQLBabel on GitHub">GitHub <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-    </div>
+
+        <figure class="releases" aria-labelledby="releases-title">
+          <figcaption>
+            <span id="releases-title"><strong>660 releases</strong> in the last 12 weeks</span>
+            <a href="https://github.com/sqlstack-io">Release notes on GitHub <span aria-hidden="true">↗</span></a>
+          </figcaption>
+          <div class="release-bars" role="img" aria-label="Releases per day across the six tools, 7 September to 29 November 2026."><span style="height:38.7%"></span><span style="height:25.8%"></span><span style="height:35.5%"></span><span style="height:22.6%"></span><span style="height:19.4%"></span><span style="height:22.6%"></span><span style="height:22.6%"></span><span style="height:19.4%"></span><span style="height:22.6%"></span><span style="height:41.9%"></span><span style="height:48.4%"></span><span style="height:48.4%"></span><span style="height:6.5%"></span><span style="height:16.1%"></span><span style="height:25.8%"></span><span style="height:9.7%"></span><span style="height:25.8%"></span><span style="height:19.4%"></span><span style="height:22.6%"></span><span style="height:9.7%"></span><span style="height:12.9%"></span><span style="height:22.6%"></span><span style="height:16.1%"></span><span style="height:6.5%"></span><span style="height:22.6%"></span><span style="height:6.5%"></span><span style="height:12.9%"></span><span style="height:22.6%"></span><span style="height:9.7%"></span><span style="height:32.3%"></span><span style="height:3.2%"></span><span style="height:29.0%"></span><span style="height:19.4%"></span><span style="height:9.7%"></span><span style="height:6.5%"></span><span style="height:6.5%"></span><span style="height:0.0%"></span><span style="height:0.0%"></span><span style="height:0.0%"></span><span style="height:0.0%"></span><span style="height:6.5%"></span><span style="height:19.4%"></span><span style="height:22.6%"></span><span style="height:12.9%"></span><span style="height:19.4%"></span><span style="height:12.9%"></span><span style="height:19.4%"></span><span style="height:9.7%"></span><span style="height:6.5%"></span><span style="height:25.8%"></span><span style="height:3.2%"></span><span style="height:9.7%"></span><span style="height:6.5%"></span><span style="height:3.2%"></span><span style="height:45.2%"></span><span style="height:54.8%"></span><span style="height:16.1%"></span><span style="height:6.5%"></span><span style="height:6.5%"></span><span style="height:12.9%"></span><span style="height:51.6%"></span><span style="height:51.6%"></span><span style="height:32.3%"></span><span style="height:90.3%"></span><span style="height:74.2%"></span><span style="height:41.9%"></span><span style="height:64.5%"></span><span style="height:87.1%"></span><span style="height:77.4%"></span><span style="height:45.2%"></span><span style="height:51.6%"></span><span style="height:64.5%"></span><span style="height:100.0%"></span><span style="height:54.8%"></span><span style="height:12.9%"></span><span style="height:6.5%"></span><span style="height:3.2%"></span><span style="height:12.9%"></span><span style="height:9.7%"></span><span style="height:12.9%"></span><span style="height:12.9%"></span><span style="height:19.4%"></span><span style="height:35.5%"></span><span style="height:54.8%"></span></div>
+          <div class="release-axis" aria-hidden="true"><span style="left:0.0%">Sep 7</span><span style="left:28.6%">Oct</span><span style="left:65.5%">Nov</span></div>
+        </figure>
+      </div>
+    </section>
   </main>
 
   <footer class="shell site-footer">
     <span>SQLStack</span>
-    <span>Independent tools. Shared foundations. 100% open source.</span>
+    <span>100% open source.</span>
   </footer>
 </body>
 </html>
