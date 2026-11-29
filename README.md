@@ -14,8 +14,8 @@ Open `http://localhost:4173`. No build step or package installation is required 
 
 The page uses self-hosted Inter and Space Grotesk fonts. Their licenses are included in
 `assets/fonts/`. Product icons are optimized PNG derivatives of the original brand artwork.
-The header uses the SQLStack logo lockup (mark and wordmark) as transparent light and dark PNGs in
-`assets/icons/sqlstack-lockup.png` and `assets/icons/sqlstack-lockup-dark.png`.
+The header uses the SQLStack logo lockup (mark and wordmark) from `assets/icons/sqlstack-lockup.svg`,
+which draws in the surrounding text colour, so one file serves both themes.
 `assets/icons/sqlstack.png` and `sqlstack-dark.png` are the mark alone, cropped from the same
 artwork, for product sites that credit SQLStack.
 

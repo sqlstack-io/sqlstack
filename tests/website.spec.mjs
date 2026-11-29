@@ -58,8 +58,10 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(page.locator('.hero .lede strong')).toHaveText("Writing SQL is no longer the hard part. Knowing it's right is.");
     await expect(page.locator('.hero .actions')).toContainText('Use one, or use them all.');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Independent tools. Shared foundations.');
-    const logo = page.getByRole('link', { name: 'SQLStack home', exact: true }).locator('img:visible');
-    await expect(logo).toHaveAttribute('src', `assets/icons/sqlstack-lockup${theme === 'dark' ? '-dark' : ''}.png`);
+    const logo = page.getByRole('link', { name: 'SQLStack home', exact: true }).getByRole('img', { name: 'SQLStack' });
+    await expect(logo).toBeVisible();
+    // The lockup draws from the shared SVG in the text colour; a broken reference draws nothing.
+    await expect.poll(() => logo.locator('use').evaluate((use) => use.getBBox().width)).toBeGreaterThan(400);
     await expect(page.getByRole('link', { name: 'SQLStack on GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/sqlstack-io');
 
     const grid = page.locator('.tool-grid');
@@ -111,8 +113,6 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
   }
   for (const [path, width, height] of [
     ['/assets/og-sqlstack-card.png', 1200, 630],
-    ['/assets/icons/sqlstack-lockup.png', 432, 102],
-    ['/assets/icons/sqlstack-lockup-dark.png', 432, 102],
     ['/assets/favicon-16.png', 16, 16],
     ['/assets/favicon-32.png', 32, 32],
     ['/assets/favicon-dark-32.png', 32, 32],
