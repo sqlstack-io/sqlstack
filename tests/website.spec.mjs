@@ -79,7 +79,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await page.mouse.move(5, 5);
     await expect(label).toHaveCSS('opacity', '0');
 
-    for (const width of [320, 390, 768, 1536]) {
+    for (const width of [320, 390, 700, 768, 1101, 1536]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       // Snippets wrap rather than run past the card edge.

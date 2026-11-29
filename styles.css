@@ -174,8 +174,8 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .terminal { margin: 0; padding: 18px 24px 20px; background: var(--code-bg); color: var(--code-fg); font-family: var(--mono); font-size: 11.5px; line-height: 1.65; }
 /* Long lines wrap under their own column, as on the tool sites. */
 .terminal .ln { display: block; padding-left: var(--hang, 0); text-indent: calc(-1 * var(--hang, 0)); white-space: pre-wrap; overflow-wrap: anywhere; }
-/* Keep short phrases such as a rebuild note or a target type whole where the card is wide enough. */
-.terminal .note, .terminal .nw { white-space: nowrap; }
+/* Short phrases such as a rebuild note or a target type move to the next line whole, and only wrap inside when even a full line is too narrow. */
+.terminal .note, .terminal .nw { display: inline-block; max-width: 100%; text-indent: 0; vertical-align: top; }
 .terminal .cmd { color: var(--ink); font-weight: 500; }
 .terminal .cmd::before { content: "$ "; color: var(--faint); font-weight: 400; }
 .terminal .dim, .terminal .cm { color: var(--faint); }
@@ -217,6 +217,7 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 }
 
 @media (max-width: 900px) {
+  .tool-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding-block: 48px 40px; }
   h1 { max-width: 12ch; }
   .stack-visual { max-width: 380px; }
@@ -233,11 +234,9 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
   .stack-labels .label::before { top: 9px; }
   .stack-labels .what { display: none; }
   .tools { padding: 64px 0 48px; }
-  .tool-grid { grid-template-columns: minmax(0, 1fr); }
   .tool { padding-inline: 18px; }
   .tool .terminal { margin-inline: -18px; padding-inline: 18px; }
   .terminal .ln { padding-left: min(var(--hang, 0), 6ch); text-indent: calc(-1 * min(var(--hang, 0), 6ch)); }
-  .terminal .note, .terminal .nw { white-space: inherit; }
 }
 
 /* Without hover, show every name so the layers stay discoverable. */
