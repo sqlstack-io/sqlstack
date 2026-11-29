@@ -82,6 +82,8 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     for (const width of [320, 390, 768, 1536]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      // Snippets wrap rather than run past the card edge.
+      expect(await page.locator('.tool .terminal').evaluateAll((panels) => panels.filter((panel) => panel.scrollWidth > panel.clientWidth).length)).toBe(0);
       await expect(page.getByRole('button', { name: 'Dark mode', exact: true })).toBeInViewport();
     }
     await page.getByRole('link', { name: 'Skip to tools', exact: true }).focus();
