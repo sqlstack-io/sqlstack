@@ -63,9 +63,14 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(page.getByRole('link', { name: 'SQLStack on GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/sqlstack-io');
 
     const grid = page.locator('.tool-grid');
+    const chips = page.getByRole('group', { name: 'Show a tool' });
     const batch = page.getByRole('navigation', { name: 'Batch tools' });
     const streaming = page.getByRole('navigation', { name: 'Streaming tools' });
     for (const [name, website] of tools) {
+      // One card shows at a time; its chip picks it.
+      await chips.getByRole('button', { name, exact: true }).click();
+      await expect(chips.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(grid.getByRole('link', { name: /website$/ })).toHaveCount(1);
       await expect(grid.getByRole('link', { name: `${name} website`, exact: true })).toHaveAttribute('href', website);
       await expect(grid.getByRole('link', { name: new RegExp(`^${name} docs: `) })).toHaveAttribute('href', new RegExp(`^${website.replace(/\/$/, '')}/docs/`));
       const layer = (name === 'SQLTide' ? streaming : batch).getByRole('link', { name: new RegExp(`^${name} `) });
@@ -84,9 +89,12 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(caption).toHaveText('Streaming');
     await tide.hover();
     await expect(tide.locator('.label')).toHaveCSS('opacity', '1');
+    // Pointing at a hero layer shows that tool's card below.
+    await expect(grid.getByRole('link', { name: 'SQLTide website', exact: true })).toBeVisible();
     await expect(caption).toHaveCSS('opacity', '0');
     await page.mouse.move(5, 5);
     await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
+    await chips.getByRole('button', { name: 'SQLBuild', exact: true }).click();
     await expect(page.getByRole('article', { name: 'SQLBuild', exact: true })).toHaveAccessibleDescription(/^SQL and Python transformations and orchestration\. /);
 
     for (const width of [320, 390, 700, 768, 1101, 1536]) {
@@ -94,13 +102,14 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       // Snippets wrap rather than run past the card edge.
       expect(await page.locator('.tool .terminal').evaluateAll((panels) => panels.filter((panel) => panel.scrollWidth > panel.clientWidth).length)).toBe(0);
+      await page.evaluate(() => scrollTo(0, 0));
       await expect(page.getByRole('button', { name: 'Dark mode', exact: true })).toBeInViewport();
     }
     await page.getByRole('link', { name: 'Skip to tools', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#tools$/);
     await page.keyboard.press('Tab');
-    await expect(grid.getByRole('link', { name: 'SQLBuild website', exact: true })).toBeFocused();
+    await expect(chips.getByRole('button', { name: 'SQLBuild', exact: true })).toBeFocused();
   }
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sqlstack.io/');
