@@ -255,3 +255,43 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
   .terminal .ln { padding-left: min(var(--hang, 0), 6ch); text-indent: calc(-1 * min(var(--hang, 0), 6ch)); }
 }
 
+
+/* The exploded tool stack (tools.js): tilted panes beside the picked tool's card. */
+.tool-x { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 48px; }
+.tool-x-stack { display: grid; justify-items: center; gap: 8px; }
+.tool-x-tower { position: relative; width: 340px; height: 220px; margin: 170px 0 90px; transform-style: preserve-3d; transform: perspective(2000px) rotateX(58deg) rotateZ(-38deg); }
+.tool-x-pane { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 2px; background: color-mix(in srgb, var(--background) 82%, transparent); color: var(--muted); cursor: pointer; transform: translateZ(calc(var(--i) * 58px)); transition: transform .45s cubic-bezier(.2, .7, .2, 1), background-color .3s ease, box-shadow .3s ease, color .3s ease; box-shadow: 0 30px 50px -30px rgb(0 0 0 / .25); }
+.tool-x-pane::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 45%, transparent) 1px, transparent 1.6px) 0 0 / 9px 9px; opacity: .35; pointer-events: none; transition: opacity .3s ease; }
+.tool-x-pane.is-active { color: var(--ink); background: color-mix(in srgb, var(--accent) 10%, var(--background)); transform: translateZ(calc(var(--i) * 58px + 34px)); box-shadow: 0 0 0 1px var(--accent), 0 40px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
+.tool-x-pane.is-active::after { opacity: .7; }
+.tool-x-name { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; font: 700 16px "Space Grotesk", sans-serif; }
+.tool-x-name img, .tool-x-chip img { width: 20px; height: 20px; }
+.tool-x-name img.wide, .tool-x-chip img.wide { width: 24px; }
+.tool-x-mini { position: relative; z-index: 1; margin: 0; overflow: hidden; color: inherit; font-family: var(--mono); font-size: 6.5px; line-height: 1.5; opacity: .75; }
+.tool-x-mini .ln { display: block; white-space: pre; }
+.tool-x-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tool-x-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px; background: var(--background); color: var(--muted); font: 500 14px Inter, sans-serif; cursor: pointer; }
+.tool-x-chip:hover { color: var(--ink); border-color: var(--muted); }
+.tool-x-chip[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* Every card sits in the same cell, so the section is as tall as the longest card and nothing below
+   jumps; each card keeps its own height and starts at the top, so a short one has no empty terminal. */
+.is-exploded .tool-grid { grid-template-columns: minmax(0, 1fr); border: 0; }
+.is-exploded .tool { grid-row: 1; grid-column: 1; align-self: start; grid-template-rows: auto auto auto 1fr; border: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
+.is-exploded .tool.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease; box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 16%, transparent); }
+
+@media (max-width: 900px) {
+  .tool-x { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .tool-x-tower { margin: 220px 0 70px; transform: perspective(2000px) rotateX(58deg) rotateZ(-38deg) scale(.8); }
+}
+@media (max-width: 620px) {
+  .tool-x-tower { margin: 170px 0 30px; transform: perspective(2000px) rotateX(58deg) rotateZ(-38deg) scale(.6); }
+  .tool-x-chip { padding: 0 10px; gap: 6px; font-size: 13px; }
+  /* On a phone each card takes its own height, so a short one has no empty terminal under it. */
+  .is-exploded .tool:not(.is-active) { display: none; }
+}
+@media (max-width: 380px) {
+  .tool-x-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-x-pane, .is-exploded .tool, .is-exploded .tool.is-active { transition: none; }
+}
