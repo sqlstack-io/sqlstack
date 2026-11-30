@@ -4,6 +4,7 @@
 (() => {
   const TOWER = ['sqlload', 'sqltide', 'sqlbuild', 'sqlbabel', 'fensu', 'sqlclean']; // bottom to top
   const CYCLE_MS = 4500;
+  const DWELL_MS = 120; // how long the pointer stays on a pane before it takes over
 
   function init(section) {
     const grid = section.querySelector('.tool-grid');
@@ -39,24 +40,33 @@
     const tower = document.createElement('div');
     tower.className = 'tool-x-tower';
     tower.setAttribute('aria-hidden', 'true');
+    // Each pane has an invisible twin that never lifts and takes the pointer, so lifting a pane
+    // can't change which one is under it; otherwise the edge between two panes flickers.
+    const hits = [];
     const panes = TOWER.map((key, i) => {
       const tool = byKey(key);
       const pane = document.createElement('div');
       pane.className = `tool-x-pane ${key}`;
       pane.style.setProperty('--i', i);
+      const hit = document.createElement('div');
+      hit.className = 'tool-x-hit';
+      hit.dataset.pane = key;
+      hit.style.setProperty('--i', i);
+      hit.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse' && moved) aim(key, event);
+      });
+      hit.addEventListener('click', () => pick(key, true));
+      hits.push(hit);
       const name = document.createElement('span');
       name.className = 'tool-x-name';
       name.append(...logos(tool), tool.name);
       const mini = tool.article.querySelector('.terminal').cloneNode(true);
       mini.className = 'tool-x-mini';
       pane.append(name, mini);
-      pane.addEventListener('pointermove', (event) => {
-        if (event.pointerType === 'mouse' && moved) pick(key, true);
-      });
-      pane.addEventListener('click', () => pick(key, true));
       tower.append(pane);
       return pane;
     });
+    tower.append(...hits);
     const chips = document.createElement('div');
     chips.className = 'tool-x-chips';
     chips.setAttribute('role', 'group');
@@ -79,6 +89,60 @@
     let current = null;
     let timer = null;
     let visible = false;
+
+    // Hover picks a pane once the pointer has stayed on it for DWELL_MS, and not while the pointer
+    // is heading for the card, so moving across to the card doesn't switch tools on the way.
+    let candidate = null;
+    let since = 0;
+    let dwell = null;
+    let from = null; // where the pointer was a moment ago, to tell which way it is going
+    function headingForCard(x, y) {
+      if (!from) return false;
+      const dx = x - from.x;
+      const dy = y - from.y;
+      if (Math.hypot(dx, dy) < 2) return false;
+      const card = grid.getBoundingClientRect();
+      // Does the ray from `from` through (x, y) reach the card?
+      let near = 0;
+      let far = Infinity;
+      for (const [d, p, lo, hi] of [[dx, from.x, card.left, card.right], [dy, from.y, card.top, card.bottom]]) {
+        if (d === 0) {
+          if (p < lo || p > hi) return false;
+          continue;
+        }
+        const a = (lo - p) / d;
+        const b = (hi - p) / d;
+        near = Math.max(near, Math.min(a, b));
+        far = Math.min(far, Math.max(a, b));
+      }
+      return near <= far;
+    }
+    function aim(key, event) {
+      const now = performance.now();
+      if (key !== candidate) {
+        candidate = key;
+        since = now;
+      }
+      const heading = headingForCard(event.clientX, event.clientY);
+      if (!from || now - from.t > 40) from = { x: event.clientX, y: event.clientY, t: now };
+      clearTimeout(dwell);
+      if (candidate === current) return;
+      const due = Math.max(0, since + DWELL_MS - now);
+      if (!heading && due === 0) {
+        pick(candidate, true);
+        return;
+      }
+      // Check again shortly: by then the pointer has either stopped here or moved on.
+      dwell = setTimeout(() => {
+        from = null;
+        if (candidate && document.elementFromPoint(lastX, lastY)?.dataset.pane === candidate) pick(candidate, true);
+      }, heading ? DWELL_MS * 2 : due);
+    }
+    tower.addEventListener('pointerleave', () => {
+      clearTimeout(dwell);
+      candidate = null;
+      from = null;
+    });
     function pick(key, byPerson) {
       if (byPerson) stopCycle();
       if (key === current) return;
@@ -91,8 +155,9 @@
       clearInterval(timer);
       timer = 'stopped';
     }
-    // Until someone picks a tool, show each in turn while the section is on screen.
-    if (!reduced.matches) {
+    // Until someone picks a tool, show each in turn while the section is on screen. Not on a phone,
+    // where the card sits below the stack at its own height, so cycling would move the page.
+    if (!reduced.matches && !matchMedia('(max-width: 620px)').matches) {
       timer = setInterval(() => {
         if (!visible || document.hidden) return;
         const at = tools.findIndex((tool) => tool.key === current);
