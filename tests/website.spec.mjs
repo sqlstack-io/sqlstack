@@ -175,3 +175,33 @@ for (const motion of ['no-preference', 'reduce']) {
     expect(await frame() !== first).toBe(motion === 'no-preference');
   });
 }
+
+for (const input of ['touch', 'mouse']) {
+  test(`a stack layer ${input === 'touch' ? 'is picked by a tap' : 'opens its site on a click'} with a ${input}`, async ({ browser }) => {
+    const context = await browser.newContext(input === 'touch'
+      ? { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }
+      : { viewport: { width: 1280, height: 800 } });
+    await context.route('https://sqlbuild.com/**', (route) => route.fulfill({ body: 'SQLBuild' }));
+    const page = await context.newPage();
+    await page.goto('/');
+    const layer = page.locator('.stack-labels a[data-layer="sqlload"]').first();
+    const box = await layer.boundingBox();
+    const at = [box.x + box.width / 2, box.y + box.height / 2];
+
+    if (input === 'mouse') {
+      await page.locator('.stack-labels a[data-layer="sqlbuild"]').first().click();
+      await page.waitForURL('https://sqlbuild.com/');
+    } else {
+      for (let tap = 0; tap < 2; tap += 1) {
+        await page.touchscreen.tap(...at);
+        await expect(layer).toHaveClass(/is-active/);
+        await expect(layer.locator('.name')).toBeVisible();
+        await expect(page.locator('article.tool.sqlload')).toHaveClass(/is-active/);
+        expect(new URL(page.url()).hostname).toBe('127.0.0.1');
+      }
+      await page.touchscreen.tap(8, 8);
+      await expect(layer).not.toHaveClass(/is-active/);
+    }
+    await context.close();
+  });
+}

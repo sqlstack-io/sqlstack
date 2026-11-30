@@ -211,12 +211,32 @@
     const announce = (link) => {
       document.dispatchEvent(new CustomEvent('stack:active', { detail: { tool: link?.dataset.layer ?? null, link } }));
     };
+    // On a touch screen a tap picks a layer instead of opening its site: the layer lights up and
+    // the tool card below switches to it, and the card links to the site. Tapping anywhere else
+    // puts the layer out. A mouse click, Enter or a screen reader's activation still opens it.
+    let tapped = null;
     for (const layer of layers) {
-      layer.link.addEventListener('pointerenter', () => announce(layer.link));
-      layer.link.addEventListener('pointerleave', () => announce(null));
+      layer.link.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') announce(layer.link); });
+      layer.link.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') announce(null); });
+      layer.link.addEventListener('pointerdown', (event) => {
+        tapped = event.pointerType === 'touch' ? layer.link : null;
+      });
+      layer.link.addEventListener('click', (event) => {
+        const tap = tapped;
+        tapped = null;
+        if (tap !== layer.link) return;
+        event.preventDefault();
+        // Safari doesn't focus a tapped link; the tool cards pick a focused layer straight away.
+        layer.link.focus({ preventScroll: true });
+        announce(layer.link);
+      });
       layer.link.addEventListener('focus', () => announce(layer.link));
       layer.link.addEventListener('blur', () => announce(null));
     }
+    document.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || event.target.closest?.('.stack-labels a')) return;
+      if (layers.some((layer) => layer.link.classList.contains('is-active'))) announce(null);
+    });
 
     new ResizeObserver(() => {
       layout();
