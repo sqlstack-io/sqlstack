@@ -1,0 +1,83 @@
+/* Mock-up only: the tool section's design options, switched by grid-options.js. */
+
+.go-switch { position: fixed; left: 50%; bottom: 16px; z-index: 10; display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(8px); transform: translateX(-50%); box-shadow: 0 6px 24px rgb(0 0 0 / .12); font-size: 13px; white-space: nowrap; }
+.go-switch a { padding: 6px 10px; border-radius: 4px; color: var(--muted); text-decoration: none; }
+.go-switch a:hover { color: var(--ink); text-decoration: none; }
+.go-switch a[aria-current] { background: var(--ink); color: var(--background); }
+
+/* Cards outside the grid share the grid card's look. */
+.go-card { display: flex; flex-direction: column; min-width: 0; padding: 24px 24px 0; border: 1px solid var(--line); color: var(--ink); background: var(--background); }
+.go-card .snippet { flex: 1; }
+.go-chip, .go-tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--background); color: var(--muted); font: 500 14px Inter, sans-serif; cursor: pointer; }
+.go-chip img, .go-tab img { width: 18px; height: 18px; }
+.go-chip img.wide, .go-tab img.wide { width: 22px; }
+.go-chip:hover, .go-tab:hover { color: var(--ink); border-color: var(--muted); }
+.go-chip[aria-pressed="true"], .go-tab[aria-selected="true"] { color: var(--ink); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+@keyframes go-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes go-lift { from { opacity: 0; transform: perspective(900px) rotateX(18deg) translateY(16px); } to { opacity: 1; transform: none; } }
+.go-fade { animation: go-fade .28s ease both; }
+.go-lift { animation: go-lift .4s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* 1. Light cards, then one shared terminal. */
+[data-grid="1"] .tool-grid .snippet { display: none; }
+[data-grid="1"] .tool { grid-row: span 3; cursor: pointer; transition: background-color .15s ease; }
+[data-grid="1"] .tool:hover { background: var(--code-hover); }
+[data-grid="1"] .tool.is-picked { box-shadow: inset 0 -3px 0 var(--accent); }
+.go-panel { margin-top: 32px; border: 1px solid var(--line); }
+.go-tabs { display: flex; gap: 8px; padding: 14px 16px; overflow-x: auto; border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); scrollbar-width: none; }
+.go-panel-body .snippet { margin: 0; border-top: 0; }
+.go-panel-body .terminal { min-height: 330px; padding: 24px 28px; font-size: 13px; }
+
+/* 2. The grid, one line of proof each. */
+[data-grid="2"] .tool-grid .terminal .ln:not(.go-keep) { display: none; }
+[data-grid="2"] .tool-grid .terminal { padding-block: 16px 18px; }
+
+/* 3. A turning ring of cards. */
+[data-grid="3"] .tool-grid { display: none; }
+.go-ring-stage { --w: min(460px, 84vw); position: relative; height: 560px; margin-top: 8px; perspective: 1700px; perspective-origin: 50% 30%; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; }
+.go-ring-stage:active { cursor: grabbing; }
+.go-ring-stage:focus-visible { outline-offset: -3px; }
+.go-ring { position: absolute; inset: 24px 0 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.go-ring.is-dragging { transition: none; }
+.go-ring-card { position: absolute; left: 50%; top: 0; width: var(--w); height: 500px; margin-left: calc(var(--w) / -2); overflow: hidden; backface-visibility: hidden; transform: rotateY(var(--a)) translateZ(var(--r)); opacity: .38; filter: saturate(.4); transition: opacity .6s ease, filter .6s ease, box-shadow .6s ease; box-shadow: 0 20px 60px rgb(0 0 0 / .06); }
+.go-ring-card.is-front { opacity: 1; filter: none; box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 22%, transparent); }
+.go-ring-card .terminal { font-size: 11px; }
+.go-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+
+/* 4. An exploded stack of panes; the one you pick lifts out flat. */
+[data-grid="4"] .tool-grid { display: none; }
+.go-x { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 40px; }
+.go-x-stack { position: relative; height: 600px; perspective: 2000px; }
+.go-x-tower { position: absolute; left: 50%; top: 60%; width: 340px; height: 220px; margin: -110px 0 0 -170px; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-38deg); }
+.go-x-plane { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 6px; background: color-mix(in srgb, var(--background) 82%, transparent); color: var(--muted); font: inherit; text-align: left; cursor: pointer; transform: translateZ(calc(var(--i) * 58px)); transition: transform .45s cubic-bezier(.2, .7, .2, 1), background-color .3s ease, box-shadow .3s ease, color .3s ease; box-shadow: 0 0 0 1px transparent, 0 30px 50px -30px rgb(0 0 0 / .25); }
+.go-x-plane::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 45%, transparent) 1px, transparent 1.6px) 0 0 / 9px 9px; opacity: .35; pointer-events: none; transition: opacity .3s ease; }
+.go-x-plane.is-active { color: var(--ink); background: color-mix(in srgb, var(--accent) 10%, var(--background)); transform: translateZ(calc(var(--i) * 58px + 34px)); box-shadow: 0 0 0 1px var(--accent), 0 40px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
+.go-x-plane.is-active::after { opacity: .7; }
+.go-x-name { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; font: 700 16px "Space Grotesk", sans-serif; }
+.go-x-name img { width: 20px; height: 20px; }
+.go-x-name img.wide { width: 24px; }
+.go-mini { position: relative; z-index: 1; margin: 0; padding: 0; overflow: hidden; background: none; font-family: var(--mono); font-size: 6.5px; line-height: 1.5; opacity: .75; }
+.go-mini .ln { display: block; white-space: pre; }
+.go-x-chips { position: absolute; left: 0; right: 0; bottom: 0; }
+.go-x-reader { min-height: 500px; box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 16%, transparent); }
+
+@media (max-width: 1100px) {
+  .go-x { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .go-x-stack { height: 440px; }
+  .go-x-tower { transform: rotateX(58deg) rotateZ(-38deg) scale(.85); }
+}
+@media (max-width: 620px) {
+  .go-switch { left: 8px; right: 8px; overflow-x: auto; transform: none; }
+  .go-ring-stage { height: 660px; }
+  .go-ring-card { height: 610px; padding-inline: 18px; }
+  .go-ring-card .snippet { margin-inline: -18px; }
+  .go-x-stack { height: 440px; }
+  .go-x-tower { top: 62%; transform: rotateX(58deg) rotateZ(-38deg) scale(.58); }
+  .go-x-reader { min-height: 0; padding-inline: 18px; }
+  .go-x-reader .snippet { margin-inline: -18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go-ring, .go-ring-card, .go-x-plane { transition: none; }
+  .go-fade, .go-lift { animation: none; }
+}
