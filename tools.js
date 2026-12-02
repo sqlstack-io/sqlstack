@@ -1,6 +1,6 @@
 // The tool section as the hero's dotted discs, opened up: one disc per tool, with its name beside
 // it, next to the card for the tool that is picked. The picked disc lights in its tool's colour
-// and the stack opens around it; a click on the stack ripples through the dots. Each name links to
+// and the stack opens around it; a click on the stack knocks the disc it hits. Each name links to
 // its tool's site. Without this script the cards show as a plain grid.
 (() => {
   const TOWER = ['sqlload', 'sqltide', 'sqlbuild', 'sqlbabel', 'fensu', 'sqlclean']; // bottom to top
@@ -66,7 +66,9 @@
       glow: 0,
       target: 0,
       shift: 0,
+      o: { x: 0, y: 0, vx: 0, vy: 0 },
     }));
+    const kicks = [];
     let width = 0;
     let height = 0;
     let scale = 0;
@@ -77,10 +79,8 @@
     let bg = [255, 255, 255];
     let angle = 0.6;
     let last = 0;
-    let now = 0;
     let frame = 0;
     let onScreen = true;
-    const ripples = [];
     const rgb = (value) => {
       let hex = value.trim().replace('#', '');
       if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
@@ -138,35 +138,14 @@
       for (const disc of discs) {
         const chip = chips.querySelector(`[data-tool="${disc.key}"]`);
         chip.style.minHeight = room;
-        chip.style.top = `${cy + scale * (disc.top + disc.shift + H / 2) * COS}px`;
+        chip.style.top = `${cy + disc.o.y + scale * (disc.top + disc.shift + H / 2) * COS}px`;
       }
     }
-    // Dots on a passing ripple swell and are pushed outwards from where the click landed.
     function dots(points, size, colour, alpha) {
-      const band = scale * 0.22;
-      const live = [];
-      for (const q of ripples) {
-        const age = (now - q.t) / 1000;
-        if (age < 1.6) live.push({ x: q.x, y: q.y, r: age * scale * 2.6, fade: 1 - age / 1.6 });
-      }
       ctx.beginPath();
       for (let p = 0; p < points.length; p += 2) {
-        let x = points[p];
-        let y = points[p + 1];
-        let k = 0;
-        for (const q of live) {
-          const dx = x - q.x;
-          const dy = y - q.y;
-          const d = Math.hypot(dx, dy) || 1;
-          const push = Math.exp(-(((d - q.r) / band) ** 2)) * q.fade;
-          if (push < 0.01) continue;
-          x += (dx / d) * push * scale * 0.07;
-          y += (dy / d) * push * scale * 0.07;
-          k += push;
-        }
-        const r = size * (1 + 1.3 * Math.min(1, k));
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.moveTo(points[p] + size, points[p + 1]);
+        ctx.arc(points[p], points[p + 1], size, 0, Math.PI * 2);
       }
       ctx.globalAlpha = alpha;
       ctx.fillStyle = `rgb(${colour})`;
@@ -179,10 +158,16 @@
       ctx.clearRect(0, 0, width, height);
       const dot = scale / 150;
       const lit = Math.max(...discs.map((d) => d.glow));
+      const baseCx = cx;
+      const baseCy = cy;
       for (let t = n - 1; t >= 0; t -= 1) {
         const d = discs[t];
         const r = d.radius * scale;
         const top = d.top + d.shift;
+        // Towards the names, a knocked disc eases to a stop short of their dashes.
+        const room = scale * (1.03 - d.radius) + 6;
+        const cx = baseCx + (d.o.x > 0 ? room * Math.tanh(d.o.x / room) : d.o.x);
+        const cy = baseCy + d.o.y;
         const topY = cy + scale * top * COS;
         const botY = cy + scale * (top + H) * COS;
         ctx.beginPath();
@@ -244,7 +229,7 @@
         frame = requestAnimationFrame(tick);
         return;
       }
-      last = now = t;
+      last = t;
       const moving = !reduced.matches && onScreen && !document.hidden;
       if (moving) angle += (dt / 1000) * ((Math.PI * 2) / TURN_SECONDS);
       const step = reduced.matches ? 1 : Math.min(1, dt / 90) || 0.3;
@@ -253,11 +238,29 @@
       for (const d of discs) {
         d.shift = discs.reduce((sum, o) => sum + (o.t === d.t ? 0 : (o.t > d.t ? -1 : 1) * OPEN * o.glow), 0);
       }
-      while (ripples.length && t - ripples[0].t > 1600) ripples.shift();
+      // Knocked discs spring back, with a little overshoot.
+      while (kicks.length && kicks[0].at <= t) {
+        const k = kicks.shift();
+        k.o.vx += k.vx;
+        k.o.vy += k.vy;
+      }
+      let bouncing = kicks.length > 0;
+      const sub = dt / 1000 / 4;
+      for (const d of discs) {
+        const o = d.o;
+        for (let i = 0; i < 4; i += 1) {
+          o.vx += (-90 * o.x - 6 * o.vx) * sub;
+          o.vy += (-90 * o.y - 6 * o.vy) * sub;
+          o.x += o.vx * sub;
+          o.y += o.vy * sub;
+        }
+        if (Math.abs(o.x) + Math.abs(o.y) + (Math.abs(o.vx) + Math.abs(o.vy)) / 20 > 0.05) bouncing = true;
+        else o.x = o.y = o.vx = o.vy = 0;
+      }
       placeLabels();
       draw();
       const settling = discs.some((d) => Math.abs(d.glow - d.target) > 0.005);
-      if (moving || settling || ripples.length) frame = requestAnimationFrame(tick);
+      if (moving || settling || bouncing) frame = requestAnimationFrame(tick);
       else last = 0;
     }
     const wake = () => {
@@ -277,10 +280,25 @@
       const key = discAt(x, y);
       if (key) pick(key, true);
       if (reduced.matches) return;
-      ripples.push({ x, y, t: performance.now() });
-      if (ripples.length > 4) ripples.shift();
+      knock(x, y);
       wake();
     });
+    // The disc nearest the click is pushed away from it, and the push runs on through the others.
+    function knock(x, y) {
+      const at = performance.now();
+      const V = scale * 3;
+      const mid = discs.map((d) => cy + scale * (d.top + d.shift + H / 2) * COS);
+      const near = mid.reduce((b, m, i) => (Math.abs(m - y) < Math.abs(mid[b] - y) ? i : b), 0);
+      const reach = Math.max(0.35, 1 - Math.max(0, Math.hypot(x - cx, y - mid[near]) - scale * 1.1) / (scale * 2));
+      const dx = cx - x;
+      const dy = (mid[near] - y) * 0.5;
+      const len = Math.hypot(dx, dy) || 1;
+      discs.forEach((d, i) => {
+        const f = reach * 0.55 ** Math.abs(i - near);
+        kicks.push({ o: d.o, at: at + 60 * Math.abs(i - near), vx: (dx / len) * V * f, vy: (dy / len) * V * f });
+      });
+      kicks.sort((a, b) => a.at - b.at);
+    }
     const discUnder = (x, y) => {
       const box = canvas.getBoundingClientRect();
       return discAt(x - box.left, y - box.top);
