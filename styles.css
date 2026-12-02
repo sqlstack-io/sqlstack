@@ -275,6 +275,10 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .tool-x-chip img.wide { width: 24px; }
 /* Every card sits in the same cell, so the section is as tall as the longest card and nothing below
    jumps; each card keeps its own height and starts at the top, so a short one has no empty terminal. */
+/* With scripts on, the plain grid would show for a frame and then squash into the right-hand column.
+   It stays hidden until tools.js has built the stack, and shows after 3 s if that never happens. */
+.js .tools:not(.is-exploded) .tool-grid { visibility: hidden; animation: tools-fallback 0s 3s forwards; }
+@keyframes tools-fallback { to { visibility: visible; } }
 .is-exploded .tool-grid { grid-template-columns: minmax(0, 1fr); border: 0; }
 .is-exploded .tool { grid-row: 1; grid-column: 1; align-self: start; grid-template-rows: auto auto auto 1fr; border: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
 .is-exploded .tool.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease; box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 16%, transparent); }
