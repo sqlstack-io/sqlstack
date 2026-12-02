@@ -219,6 +219,11 @@ test('a tool name beside the discs shows its card when pointed at and opens its 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
   await expect(name).toHaveClass(/is-on/);
   await expect(page.locator('article.tool.sqltide')).toHaveClass(/is-active/);
+  // Tabbing quickly past the last name lands in its card, not in the card that is fading out.
+  const names = page.getByRole('navigation', { name: 'All tools' }).getByRole('link');
+  await names.first().focus();
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab', { delay: 20 });
+  await expect(page.getByRole('link', { name: 'SQLLoad website', exact: true })).toBeFocused();
   await name.click();
   await page.waitForURL('https://sqltide.io/');
   await context.close();

@@ -133,8 +133,11 @@
       tower.style.setProperty('--label-x', `${cx + scale * 1.03 + 30}px`);
     }
     function placeLabels() {
+      // Each name is no taller than the gap between discs, so neighbouring names never overlap.
+      const room = `${Math.min(32, scale * (H + G) * COS - 2)}px`;
       for (const disc of discs) {
         const chip = chips.querySelector(`[data-tool="${disc.key}"]`);
+        chip.style.minHeight = room;
         chip.style.top = `${cy + scale * (disc.top + disc.shift + H / 2) * COS}px`;
       }
     }
@@ -304,6 +307,7 @@
       draw();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.addEventListener('visibilitychange', wake);
+    reduced.addEventListener('change', wake);
     const lightUp = (key) => {
       for (const d of discs) d.target = d.key === key ? 1 : 0;
       wake();
@@ -376,7 +380,11 @@
       current = key;
       lightUp(key);
       for (const chip of chips.children) chip.classList.toggle('is-on', chip.dataset.tool === key);
-      for (const tool of tools) tool.article.classList.toggle('is-active', tool.key === key);
+      for (const tool of tools) {
+        tool.article.classList.toggle('is-active', tool.key === key);
+        // A card fading out stays visible for a moment; inert keeps Tab from landing in it.
+        tool.article.inert = tool.key !== key;
+      }
     }
     function stopCycle() {
       clearInterval(timer);

@@ -265,7 +265,7 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .tool-x-discs { position: relative; width: 100%; max-width: 520px; justify-self: center; overflow: clip; overflow-clip-margin: 8px; }
 .tool-x-discs canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; }
 .tool-x-chips { position: absolute; inset: 0; pointer-events: none; }
-/* Names in the stack's order; tools.js sets each one's height to its disc's. */
+/* Names in the stack's order; tools.js places each beside its disc and keeps it within the gap between discs. */
 .tool-x-chip { position: absolute; left: var(--label-x); display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 2px; color: var(--muted); font: 700 16px "Space Grotesk", sans-serif; text-decoration: none; white-space: nowrap; pointer-events: auto; transform: translateY(-50%); transition: color .2s ease; }
 .tool-x-chip::before { content: ""; position: absolute; right: calc(100% + 6px); top: 50%; width: 10px; border-top: 1px dotted var(--line); }
 .tool-x-chip:hover { color: var(--ink); }
