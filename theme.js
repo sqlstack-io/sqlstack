@@ -1,5 +1,7 @@
 (() => {
   const root = document.documentElement;
+  // tools.js rebuilds the tool section; until it has, styles.css keeps the cards out of sight.
+  root.classList.add('js');
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   let preference = null;
 
