@@ -63,13 +63,15 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(page.getByRole('link', { name: 'SQLStack on GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/sqlstack-io');
 
     const grid = page.locator('.tool-grid');
-    const chips = page.getByRole('group', { name: 'Show a tool' });
+    const names = page.getByRole('navigation', { name: 'All tools' });
     const batch = page.getByRole('navigation', { name: 'Batch tools' });
     const streaming = page.getByRole('navigation', { name: 'Streaming tools' });
     for (const [name, website] of tools) {
-      // One card shows at a time; its chip picks it.
-      await chips.getByRole('button', { name, exact: true }).click();
-      await expect(chips.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      // One card shows at a time; focusing a tool's name beside the discs picks it, and the name links to its site.
+      const label = names.getByRole('link', { name, exact: true });
+      await expect(label).toHaveAttribute('href', website);
+      await label.focus();
+      await expect(label).toHaveClass(/is-on/);
       await expect(grid.getByRole('link', { name: /website$/ })).toHaveCount(1);
       await expect(grid.getByRole('link', { name: `${name} website`, exact: true })).toHaveAttribute('href', website);
       await expect(grid.getByRole('link', { name: new RegExp(`^${name} docs: `) })).toHaveAttribute('href', new RegExp(`^${website.replace(/\/$/, '')}/docs/`));
@@ -94,7 +96,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(caption).toHaveCSS('opacity', '0');
     await page.mouse.move(5, 5);
     await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
-    await chips.getByRole('button', { name: 'SQLBuild', exact: true }).click();
+    await names.getByRole('link', { name: 'SQLBuild', exact: true }).focus();
     await expect(page.getByRole('article', { name: 'SQLBuild', exact: true })).toHaveAccessibleDescription(/^SQL and Python transformations and orchestration\. /);
 
     for (const width of [320, 390, 700, 768, 1101, 1536]) {
@@ -109,7 +111,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#tools$/);
     await page.keyboard.press('Tab');
-    await expect(chips.getByRole('button', { name: 'SQLBuild', exact: true })).toBeFocused();
+    await expect(names.getByRole('link', { name: 'SQLClean', exact: true })).toBeFocused();
   }
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sqlstack.io/');
@@ -205,3 +207,19 @@ for (const input of ['touch', 'mouse']) {
     await context.close();
   });
 }
+
+test('a tool name beside the discs shows its card when pointed at and opens its site on a click', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.route('https://sqltide.io/**', (route) => route.fulfill({ body: 'SQLTide' }));
+  const page = await context.newPage();
+  await page.goto('/#tools');
+  const name = page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'SQLTide', exact: true });
+  const box = await name.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y - 40);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+  await expect(name).toHaveClass(/is-on/);
+  await expect(page.locator('article.tool.sqltide')).toHaveClass(/is-active/);
+  await name.click();
+  await page.waitForURL('https://sqltide.io/');
+  await context.close();
+});

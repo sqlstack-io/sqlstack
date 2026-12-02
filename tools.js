@@ -1,10 +1,11 @@
-// The tool section as an exploded stack: one tilted pane per tool, stacked as in
-// the hero, beside the card for the tool that is picked. Without this script the
-// cards show as a plain grid.
+// The tool section as the hero's dotted discs, opened up: one disc per tool, with its name beside
+// it, next to the card for the tool that is picked. The picked disc lights in its tool's colour
+// and the stack opens around it; a click on the stack ripples through the dots. Each name links to
+// its tool's site. Without this script the cards show as a plain grid.
 (() => {
   const TOWER = ['sqlload', 'sqltide', 'sqlbuild', 'sqlbabel', 'fensu', 'sqlclean']; // bottom to top
   const CYCLE_MS = 4500;
-  const DWELL_MS = 120; // how long the pointer stays on a pane before it takes over
+  const DWELL_MS = 50; // how long the pointer stays on a disc before it takes over
 
   function init(section) {
     const grid = section.querySelector('.tool-grid');
@@ -38,50 +39,275 @@
     const stack = document.createElement('div');
     stack.className = 'tool-x-stack';
     const tower = document.createElement('div');
-    tower.className = 'tool-x-tower';
-    tower.setAttribute('aria-hidden', 'true');
-    // Each pane has an invisible twin that never lifts and takes the pointer, so lifting a pane
-    // can't change which one is under it; otherwise the edge between two panes flickers.
-    const hits = [];
-    const panes = TOWER.map((key, i) => {
-      const tool = byKey(key);
-      const pane = document.createElement('div');
-      pane.className = `tool-x-pane ${key}`;
-      pane.style.setProperty('--i', i);
-      const hit = document.createElement('div');
-      hit.className = 'tool-x-hit';
-      hit.dataset.pane = key;
-      hit.style.setProperty('--i', i);
-      hit.addEventListener('pointermove', (event) => {
-        if (event.pointerType === 'mouse' && moved) aim(key, event);
-      });
-      hit.addEventListener('click', () => pick(key, true));
-      hits.push(hit);
-      const name = document.createElement('span');
-      name.className = 'tool-x-name';
-      name.append(...logos(tool), tool.name);
-      const mini = tool.article.querySelector('.terminal').cloneNode(true);
-      mini.className = 'tool-x-mini';
-      pane.append(name, mini);
-      tower.append(pane);
-      return pane;
-    });
-    tower.append(...hits);
-    const chips = document.createElement('div');
+    tower.className = 'tool-x-discs';
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    tower.append(canvas);
+    const ctx = canvas.getContext('2d');
+    const TILT = 0.5;
+    const SIN = Math.sin(TILT);
+    const COS = Math.cos(TILT);
+    const H = 0.12; // disc thickness
+    const G = 0.3; // gap between discs at rest
+    const OPEN = 0.14; // extra room above and below the picked disc
+    const SPOKES = 96;
+    const ROWS = 3;
+    const RINGS = 5;
+    const TURN_SECONDS = 48;
+    const LIGHT = [-0.62, -0.55, 0.56].map((c, _, v) => c / Math.hypot(...v));
+    const n = TOWER.length;
+    const total = n * H + (n - 1) * G;
+    // Top to bottom, as drawn; a column of discs on a wider base, like the hero.
+    const discs = [...TOWER].reverse().map((key, t) => ({
+      key,
+      t,
+      radius: t === n - 1 ? 1 : 0.8 + (0.06 * t) / (n - 2),
+      top: -total / 2 + t * (H + G),
+      glow: 0,
+      target: 0,
+      shift: 0,
+    }));
+    let width = 0;
+    let height = 0;
+    let scale = 0;
+    let cx = 0;
+    let cy = 0;
+    let dpr = 1;
+    let ink = [23, 26, 31];
+    let bg = [255, 255, 255];
+    let angle = 0.6;
+    let last = 0;
+    let now = 0;
+    let frame = 0;
+    let onScreen = true;
+    const ripples = [];
+    const rgb = (value) => {
+      let hex = value.trim().replace('#', '');
+      if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
+      const v = parseInt(hex, 16);
+      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    };
+    const mix = (a, b, k) => a.map((c, i) => Math.round(c + (b[i] - c) * k));
+
+    // Each tool's name beside its disc, top to bottom, links to its site. Pointing at it or
+    // focusing it lights the disc and shows the card; clicking it opens the site.
+    const chips = document.createElement('nav');
     chips.className = 'tool-x-chips';
-    chips.setAttribute('role', 'group');
-    chips.setAttribute('aria-label', 'Show a tool');
-    for (const tool of tools) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
+    chips.setAttribute('aria-label', 'All tools');
+    for (const disc of discs) {
+      const tool = byKey(disc.key);
+      const chip = document.createElement('a');
+      chip.href = tool.article.querySelector('.tool-head').getAttribute('href');
       chip.className = `tool-x-chip ${tool.key}`;
       chip.dataset.tool = tool.key;
-      chip.setAttribute('aria-controls', tool.article.id);
       chip.append(...logos(tool), tool.name);
-      chip.addEventListener('click', () => pick(tool.key, true));
+      chip.addEventListener('focus', () => pick(tool.key, true));
+      chip.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse' && moved) aim(tool.key, event);
+      });
       chips.append(chip);
     }
-    stack.append(tower, chips);
+    tower.append(chips);
+    stack.append(tower);
+
+    function colours() {
+      const style = getComputedStyle(document.documentElement);
+      ink = rgb(style.getPropertyValue('--ink'));
+      bg = rgb(style.getPropertyValue('--background'));
+      for (const disc of discs) disc.accent = rgb(getComputedStyle(chips.querySelector(`[data-tool="${disc.key}"]`)).getPropertyValue('--accent'));
+    }
+    function sizeDiscs() {
+      width = tower.clientWidth;
+      if (!width) return;
+      // Centre the discs and their names together, and shrink the discs when the names need room.
+      const names = Math.max(...[...chips.children].map((chip) => chip.offsetWidth));
+      scale = Math.max(40, Math.min(170, width * 0.3, (width - names - 38) / 2.06));
+      cx = Math.max(0, (width - (scale * 2.06 + 30 + names)) / 2) + scale * 1.03;
+      height = Math.ceil(scale * ((total + 2 * OPEN) * COS + 2 * SIN) + 24);
+      cy = height / 2;
+      tower.style.height = `${height}px`;
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      // Far enough out that even the lit leader stays clear of the widest disc's dots.
+      tower.style.setProperty('--label-x', `${cx + scale * 1.03 + 30}px`);
+    }
+    function placeLabels() {
+      for (const disc of discs) {
+        const chip = chips.querySelector(`[data-tool="${disc.key}"]`);
+        chip.style.top = `${cy + scale * (disc.top + disc.shift + H / 2) * COS}px`;
+      }
+    }
+    // Dots on a passing ripple swell and are pushed outwards from where the click landed.
+    function dots(points, size, colour, alpha) {
+      const band = scale * 0.22;
+      const live = [];
+      for (const q of ripples) {
+        const age = (now - q.t) / 1000;
+        if (age < 1.6) live.push({ x: q.x, y: q.y, r: age * scale * 2.6, fade: 1 - age / 1.6 });
+      }
+      ctx.beginPath();
+      for (let p = 0; p < points.length; p += 2) {
+        let x = points[p];
+        let y = points[p + 1];
+        let k = 0;
+        for (const q of live) {
+          const dx = x - q.x;
+          const dy = y - q.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const push = Math.exp(-(((d - q.r) / band) ** 2)) * q.fade;
+          if (push < 0.01) continue;
+          x += (dx / d) * push * scale * 0.07;
+          y += (dy / d) * push * scale * 0.07;
+          k += push;
+        }
+        const r = size * (1 + 1.3 * Math.min(1, k));
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = `rgb(${colour})`;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    function draw() {
+      if (!width) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const dot = scale / 150;
+      const lit = Math.max(...discs.map((d) => d.glow));
+      for (let t = n - 1; t >= 0; t -= 1) {
+        const d = discs[t];
+        const r = d.radius * scale;
+        const top = d.top + d.shift;
+        const topY = cy + scale * top * COS;
+        const botY = cy + scale * (top + H) * COS;
+        ctx.beginPath();
+        ctx.ellipse(cx, topY, r, r * SIN, 0, Math.PI, Math.PI * 2);
+        ctx.lineTo(cx + r, botY);
+        ctx.ellipse(cx, botY, r, r * SIN, 0, 0, Math.PI);
+        ctx.closePath();
+        ctx.fillStyle = `rgb(${bg})`;
+        ctx.fill();
+        const base = mix(ink, d.accent, 0.35); // each disc faintly in its tool's colour
+        const colour = mix(base, d.accent, d.glow);
+        const fade = 1 - 0.5 * (lit - d.glow);
+        const buckets = [[], [], [], [], []];
+        const add = (x, y, light) => buckets[Math.min(4, Math.floor(light * 5))].push(x, y);
+        for (let s = 0; s < SPOKES; s += 1) {
+          const th = (s / SPOKES) * Math.PI * 2 + angle;
+          const nx = Math.cos(th);
+          const nz = Math.sin(th);
+          if (nz < -0.05) continue;
+          const light = 0.2 + 0.8 * Math.max(0, nx * LIGHT[0] + nz * LIGHT[2]);
+          for (let row = 0; row < ROWS; row += 1) add(cx + r * nx, cy + scale * (top + ((row + 0.5) / ROWS) * H) * COS + r * nz * SIN, light);
+        }
+        const cap = 0.25 + 0.75 * Math.max(0, -LIGHT[1]);
+        for (let ring = 1; ring <= RINGS; ring += 1) {
+          const rho = ring / RINGS;
+          const m = Math.round(SPOKES * rho);
+          for (let s = 0; s < m; s += 1) {
+            const th = (s / m) * Math.PI * 2 + angle;
+            const nx = Math.cos(th);
+            const nz = Math.sin(th);
+            add(cx + r * rho * nx, topY + r * rho * nz * SIN, cap * (0.75 + (0.25 * rho * (nx * LIGHT[0] + nz * LIGHT[2] + 1)) / 2));
+          }
+        }
+        buckets.forEach((pts, b) => {
+          if (!pts.length) return;
+          const l = (b + 0.5) / 5;
+          dots(pts, dot * (0.45 + 1.1 * l) * (1 + 0.25 * d.glow), colour, Math.min(1, (0.3 + 0.7 * l) * fade));
+        });
+      }
+    }
+    // Which disc a point is on, as drawn: the upper discs are drawn last, so they win where two
+    // overlap. The picked disc never moves and its neighbours move away from it, so this can't flicker.
+    function discAt(x, y) {
+      for (let t = 0; t < n; t += 1) {
+        const d = discs[t];
+        const r = d.radius * scale;
+        const dx = x - cx;
+        if (Math.abs(dx) > r) continue;
+        const e = r * SIN * Math.sqrt(1 - (dx / r) ** 2);
+        const top = d.top + d.shift;
+        if (y >= cy + scale * top * COS - e && y <= cy + scale * (top + H) * COS + e) return d.key;
+      }
+      return null;
+    }
+    function tick(t) {
+      frame = 0;
+      const dt = last ? Math.min(t - last, 100) : 0;
+      if (last && dt < 15) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      last = now = t;
+      const moving = !reduced.matches && onScreen && !document.hidden;
+      if (moving) angle += (dt / 1000) * ((Math.PI * 2) / TURN_SECONDS);
+      const step = reduced.matches ? 1 : Math.min(1, dt / 90) || 0.3;
+      for (const d of discs) d.glow += (d.target - d.glow) * step;
+      // Discs above the picked one rise and the ones below it sink, by how lit it is.
+      for (const d of discs) {
+        d.shift = discs.reduce((sum, o) => sum + (o.t === d.t ? 0 : (o.t > d.t ? -1 : 1) * OPEN * o.glow), 0);
+      }
+      while (ripples.length && t - ripples[0].t > 1600) ripples.shift();
+      placeLabels();
+      draw();
+      const settling = discs.some((d) => Math.abs(d.glow - d.target) > 0.005);
+      if (moving || settling || ripples.length) frame = requestAnimationFrame(tick);
+      else last = 0;
+    }
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const point = (event) => {
+      const box = canvas.getBoundingClientRect();
+      return [event.clientX - box.left, event.clientY - box.top];
+    };
+    canvas.addEventListener('pointermove', (event) => {
+      const key = discAt(...point(event));
+      canvas.style.cursor = key ? 'pointer' : '';
+      if (key && event.pointerType === 'mouse' && moved) aim(key, event);
+    });
+    canvas.addEventListener('click', (event) => {
+      const [x, y] = point(event);
+      const key = discAt(x, y);
+      if (key) pick(key, true);
+      if (reduced.matches) return;
+      ripples.push({ x, y, t: performance.now() });
+      if (ripples.length > 4) ripples.shift();
+      wake();
+    });
+    const discUnder = (x, y) => {
+      const box = canvas.getBoundingClientRect();
+      return discAt(x - box.left, y - box.top);
+    };
+    // Colours are read once the stack is on the page; a detached element has no styles.
+    new ResizeObserver(() => {
+      colours();
+      sizeDiscs();
+      placeLabels();
+      draw();
+    }).observe(tower);
+    // The names' font can arrive after the first layout and change how much room they need.
+    document.fonts?.ready.then(() => {
+      sizeDiscs();
+      placeLabels();
+      draw();
+    });
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      wake();
+    }).observe(tower);
+    new MutationObserver(() => {
+      colours();
+      draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('visibilitychange', wake);
+    const lightUp = (key) => {
+      for (const d of discs) d.target = d.key === key ? 1 : 0;
+      wake();
+    };
     grid.before(layout);
     layout.append(stack, grid);
     section.classList.add('is-exploded');
@@ -90,7 +316,7 @@
     let timer = null;
     let visible = false;
 
-    // Hover picks a pane once the pointer has stayed on it for DWELL_MS, and not while the pointer
+    // Hover picks a disc once the pointer has stayed on it for DWELL_MS, and not while the pointer
     // is heading for the card, so moving across to the card doesn't switch tools on the way.
     let candidate = null;
     let since = 0;
@@ -135,10 +361,11 @@
       // Check again shortly: by then the pointer has either stopped here or moved on.
       dwell = setTimeout(() => {
         from = null;
-        if (candidate && document.elementFromPoint(lastX, lastY)?.dataset.pane === candidate) pick(candidate, true);
+        const under = discUnder(lastX, lastY) || document.elementFromPoint(lastX, lastY)?.closest('.tool-x-chip')?.dataset.tool;
+        if (candidate && under === candidate) pick(candidate, true);
       }, heading ? DWELL_MS * 2 : due);
     }
-    tower.addEventListener('pointerleave', () => {
+    canvas.addEventListener('pointerleave', () => {
       clearTimeout(dwell);
       candidate = null;
       from = null;
@@ -147,8 +374,8 @@
       if (byPerson) stopCycle();
       if (key === current) return;
       current = key;
-      for (const pane of panes) pane.classList.toggle('is-active', pane.classList.contains(key));
-      for (const chip of chips.children) chip.setAttribute('aria-pressed', String(chip.dataset.tool === key));
+      lightUp(key);
+      for (const chip of chips.children) chip.classList.toggle('is-on', chip.dataset.tool === key);
       for (const tool of tools) tool.article.classList.toggle('is-active', tool.key === key);
     }
     function stopCycle() {
