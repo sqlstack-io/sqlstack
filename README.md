@@ -33,6 +33,10 @@ npx playwright install chromium
 npm test
 ```
 
+After changing `styles.css` or a script, run `npm run stamp`. It gives the file a new content
+stamp in `index.html`, so browsers fetch it again instead of reusing the copy from before the
+deploy. CI fails when a stamp is out of date.
+
 `CHROMIUM_EXECUTABLE_PATH` can point to an existing Chromium installation instead of downloading one.
 The test server starts and stops automatically. GitHub Actions runs the same checks without any
 publishing or deployment step.
