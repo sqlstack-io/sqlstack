@@ -242,6 +242,13 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
   .tool-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* The narrowest phones: the logo, GitHub, Discord and the theme toggle still fit on one line. */
+@media (max-width: 360px) {
+  .header-inner { gap: 12px; }
+  .header-actions { gap: 0; }
+  .nav-icon { width: 36px; }
+}
+
 @media (max-width: 620px) {
   h1 { font-size: clamp(38px, 11vw, 52px); }
   .lede { margin-top: 20px; font-size: 17px; }
