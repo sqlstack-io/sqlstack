@@ -61,6 +61,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     const logo = page.getByRole('link', { name: 'SQLStack home', exact: true }).locator('img:visible');
     await expect(logo).toHaveAttribute('src', `assets/icons/sqlstack-lockup${theme === 'dark' ? '-dark' : ''}.png`);
     await expect(page.getByRole('link', { name: 'SQLStack on GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/sqlstack-io');
+    await expect(page.getByRole('link', { name: 'SQLStack on Discord', exact: true })).toHaveAttribute('href', 'https://discord.com/invite/gATNYuBK6');
 
     const grid = page.locator('.tool-grid');
     const names = page.getByRole('navigation', { name: 'All tools' });
