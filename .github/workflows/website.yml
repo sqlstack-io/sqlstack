@@ -24,5 +24,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --check theme.js
+      - run: node scripts/stamp-assets.mjs --check
       - run: npx playwright install --with-deps chromium
       - run: npm test

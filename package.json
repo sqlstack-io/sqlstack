@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "stamp": "node scripts/stamp-assets.mjs",
     "test": "playwright test"
   },
   "devDependencies": {
