@@ -290,7 +290,7 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 @keyframes tools-fallback { to { visibility: visible; } }
 .is-exploded .tool-grid { grid-template-columns: minmax(0, 1fr); border: 0; }
 .is-exploded .tool { grid-row: 1; grid-column: 1; align-self: start; grid-template-rows: auto auto auto 1fr; border: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
-.is-exploded .tool.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease; box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 16%, transparent); }
+.is-exploded .tool.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease; }
 
 @media (max-width: 900px) {
   .tool-x { grid-template-columns: minmax(0, 1fr); gap: 32px; }

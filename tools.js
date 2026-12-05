@@ -77,6 +77,8 @@
     let dpr = 1;
     let ink = [23, 26, 31];
     let bg = [255, 255, 255];
+    // On a light page the dots are drawn larger and more opaque, or the discs fade into the white.
+    let weight = { size: 1, alpha: 0.3 };
     let angle = 0.6;
     let last = 0;
     let frame = 0;
@@ -114,6 +116,7 @@
       const style = getComputedStyle(document.documentElement);
       ink = rgb(style.getPropertyValue('--ink'));
       bg = rgb(style.getPropertyValue('--background'));
+      weight = bg[0] + bg[1] + bg[2] > 3 * 128 ? { size: 1.3, alpha: 0.75 } : { size: 1, alpha: 0.3 };
       for (const disc of discs) disc.accent = rgb(getComputedStyle(chips.querySelector(`[data-tool="${disc.key}"]`)).getPropertyValue('--accent'));
     }
     function sizeDiscs() {
@@ -204,7 +207,7 @@
         buckets.forEach((pts, b) => {
           if (!pts.length) return;
           const l = (b + 0.5) / 5;
-          dots(pts, dot * (0.45 + 1.1 * l) * (1 + 0.25 * d.glow), colour, Math.min(1, (0.3 + 0.7 * l) * fade));
+          dots(pts, dot * weight.size * (0.45 + 1.1 * l) * (1 + 0.25 * d.glow), colour, Math.min(1, (weight.alpha + (1 - weight.alpha) * l) * fade));
         });
       }
     }
