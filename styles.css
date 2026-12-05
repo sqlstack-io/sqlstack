@@ -148,7 +148,9 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .stack-caption { position: absolute; top: var(--caption-y, 86%); left: 0; right: 0; margin: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-align: center; text-transform: uppercase; transition: opacity .2s ease; }
 .stack-visual:has(a.is-active) .stack-caption { opacity: 0; }
 .stack-visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stack-labels a { position: absolute; display: block; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.stack-labels a { position: absolute; inset: 0; display: block; pointer-events: none; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+/* Each link covers the stack; only its hit areas, clipped to the shapes it draws, take the pointer. */
+.stack-labels .hit { position: absolute; inset: 0; pointer-events: auto; }
 .stack-labels a:focus-visible { outline: none; }
 /* A layer's name shows under its stack, in place of the caption, while it is pointed at. */
 .stack-labels .label { position: absolute; top: var(--label-y, 100%); left: var(--label-x, 50%); display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.25; white-space: nowrap; transform: translate(-50%, -4px); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
