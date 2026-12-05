@@ -1,5 +1,20 @@
 import { test, expect } from '@playwright/test';
 
+// A point on screen where this hero layer is the one on top. Each layer's link covers its whole
+// stack and takes the pointer only over the shapes it draws, so the link's centre may be another layer.
+function pointOn(layer) {
+  return layer.evaluate((link) => {
+    link.scrollIntoView({ block: 'center' });
+    const box = link.getBoundingClientRect();
+    for (let y = box.bottom - 1; y > box.top; y -= 3) {
+      for (let x = box.left + 1; x < box.right; x += 3) {
+        if (document.elementFromPoint(x, y)?.closest('a') === link) return [x, y];
+      }
+    }
+    throw new Error(`no visible point on ${link.dataset.layer}`);
+  });
+}
+
 for (const system of ['light', 'dark']) {
   test(`theme follows ${system} system preference until an explicit keyboard choice`, async ({ page }) => {
     const other = system === 'light' ? 'dark' : 'light';
@@ -90,7 +105,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(tide).toHaveAccessibleName('SQLTide Streaming pipelines for ClickHouse');
     await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
     await expect(caption).toHaveText('Streaming');
-    await tide.hover();
+    await page.mouse.move(...await pointOn(tide));
     await expect(tide.locator('.label')).toHaveCSS('opacity', '1');
     // Pointing at a hero layer shows that tool's card below.
     await expect(grid.getByRole('link', { name: 'SQLTide website', exact: true })).toBeVisible();
@@ -188,11 +203,10 @@ for (const input of ['touch', 'mouse']) {
     const page = await context.newPage();
     await page.goto('/');
     const layer = page.locator('.stack-labels a[data-layer="sqlload"]').first();
-    const box = await layer.boundingBox();
-    const at = [box.x + box.width / 2, box.y + box.height / 2];
+    const at = await pointOn(layer);
 
     if (input === 'mouse') {
-      await page.locator('.stack-labels a[data-layer="sqlbuild"]').first().click();
+      await page.mouse.click(...await pointOn(page.locator('.stack-labels a[data-layer="sqlbuild"]').first()));
       await page.waitForURL('https://sqlbuild.com/');
     } else {
       for (let tap = 0; tap < 2; tap += 1) {
