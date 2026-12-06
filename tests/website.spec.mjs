@@ -83,7 +83,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     const batch = page.getByRole('navigation', { name: 'Batch tools' });
     const streaming = page.getByRole('navigation', { name: 'Streaming tools' });
     for (const [name, website] of tools) {
-      // One card shows at a time; focusing a tool's name beside the discs picks it, and the name links to its site.
+      // One card shows at a time; focusing a tool's name beside the mark picks it, and the name links to its site.
       const label = names.getByRole('link', { name, exact: true });
       await expect(label).toHaveAttribute('href', website);
       await label.focus();
@@ -223,13 +223,13 @@ for (const input of ['touch', 'mouse']) {
   });
 }
 
-test('a tool name beside the discs shows its card when pointed at and opens its site on a click', async ({ browser }) => {
+test('a tool name beside the mark shows its card when pointed at and opens its site on a click, and a click on a layer picks it', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await context.route('https://sqltide.io/**', (route) => route.fulfill({ body: 'SQLTide' }));
   const page = await context.newPage();
   await page.goto('/#tools');
   const name = page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'SQLTide', exact: true });
-  const box = await name.boundingBox();
+  const box = await name.locator('.label').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y - 40);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
   await expect(name).toHaveClass(/is-on/);
@@ -239,7 +239,20 @@ test('a tool name beside the discs shows its card when pointed at and opens its 
   await names.first().focus();
   for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab', { delay: 20 });
   await expect(page.getByRole('link', { name: 'SQLLoad website', exact: true })).toBeFocused();
-  await name.click();
+  // A click on a layer of the mark picks its tool and stays on the page.
+  const disc = await page.locator('.tool-mark a[data-layer="fensu"]').evaluate((link) => {
+    const box = link.getBoundingClientRect();
+    for (let y = box.top + 1; y < box.bottom; y += 3) {
+      for (let x = box.left + 1; x < box.right; x += 3) {
+        if (document.elementFromPoint(x, y)?.matches('.hit') && document.elementFromPoint(x, y).parentElement === link) return [x, y];
+      }
+    }
+    throw new Error('no visible point on the Fensu disc');
+  });
+  await page.mouse.click(...disc);
+  await expect(page.locator('article.tool.fensu')).toHaveClass(/is-active/);
+  await expect(page).toHaveURL(/#tools$/);
+  await name.locator('.label').click();
   await page.waitForURL('https://sqltide.io/');
   await context.close();
 });
