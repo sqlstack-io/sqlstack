@@ -181,7 +181,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
   }
 });
 
-test('the page text and metadata never say "AI" or "agent"', async ({ page }) => {
+test('the page text and metadata never say "AI" or a word starting with "agent"', async ({ page }) => {
   await page.goto('/');
   // Read node by node, so words in neighbouring elements don't run together.
   const texts = await page.evaluate(() => {
@@ -196,7 +196,7 @@ test('the page text and metadata never say "AI" or "agent"', async ({ page }) =>
     return found;
   });
   expect(texts).toContain(await page.title());
-  expect(texts.filter((text) => /\b(ai|agents?)\b/i.test(text))).toEqual([]);
+  expect(texts.filter((text) => /\b(ai\b|agent)/i.test(text))).toEqual([]);
 });
 
 for (const motion of ['no-preference', 'reduce']) {
