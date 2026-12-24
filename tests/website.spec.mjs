@@ -69,8 +69,8 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
   for (const theme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: theme });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Data Stack for Engineers of the Future');
-    await expect(page.locator('.hero .lede')).toHaveText('Writing SQL is no longer the hard part. Knowing it’s right, and keeping it that way, is.', { useInnerText: true });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The data platform a team of three can run.');
+    await expect(page.locator('.hero .lede')).toHaveText('SQL is easy to write now. Knowing it’s right, and keeping it that way, is the work.', { useInnerText: true });
     await expect(page.locator('.hero .actions')).toContainText('Use one, or use them all.');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Independent tools. Shared foundations.');
     const logo = page.getByRole('link', { name: 'SQLStack home', exact: true }).locator('img:visible');
@@ -179,6 +179,24 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     expect(pixels.corners, path).toEqual([0, 0, 0, 0]);
     expect(pixels.opaquePixels, path).toBeGreaterThan(0);
   }
+});
+
+test('the page text and metadata never say "AI" or "agent"', async ({ page }) => {
+  await page.goto('/');
+  // Read node by node, so words in neighbouring elements don't run together.
+  const texts = await page.evaluate(() => {
+    const found = [];
+    const nodes = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+    while (nodes.nextNode()) {
+      if (!nodes.currentNode.parentElement.closest('script, style')) found.push(nodes.currentNode.data);
+    }
+    for (const attribute of ['content', 'alt', 'title', 'aria-label']) {
+      for (const element of document.querySelectorAll(`[${attribute}]`)) found.push(element.getAttribute(attribute));
+    }
+    return found;
+  });
+  expect(texts).toContain(await page.title());
+  expect(texts.filter((text) => /\b(ai|agents?)\b/i.test(text))).toEqual([]);
 });
 
 for (const motion of ['no-preference', 'reduce']) {
