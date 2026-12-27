@@ -10,7 +10,7 @@ Serve this directory with any static web server. For example:
 python3 -m http.server 4173
 ```
 
-Open `http://localhost:4173`. No build step or package installation is required to serve the site.
+Open `http://localhost:4173`. No build step or package installation is required to preview the site.
 
 The page uses self-hosted Inter and Space Grotesk fonts. Their licenses are included in
 `assets/fonts/`. Product icons are optimized PNG derivatives of the original brand artwork.
@@ -24,6 +24,14 @@ same HTML windows as the heroes of their sites: `ui/` holds each one's script an
 `website/public/ui-hero.js` (`pg-hero.js` for SQLBabel) and `styles.css` in that product's repository.
 SQLLoad, SQLClean and Fensu type one of their front page's terminal panels, copied into `index.html`.
 `tools.js` starts, pauses and restarts all six. Copy changes across by hand when a product's hero changes.
+
+The history chart shows commits per day to every public SQLStack repository, without merges, `[bot]` commits
+and SQLBuild's imported first commits. `npm run build` draws it into `index.html`, from the milestones and
+repositories listed in `scripts/update-history.mjs`. Local previews and tests show the copy in the repository.
+
+To keep the chart current without commits, set the Cloudflare Pages build command to `npm run build`, save a
+Pages deploy hook for `main` as the `CLOUDFLARE_DEPLOY_HOOK` Actions secret, run the Daily deploy workflow
+once, then uncomment its schedule. GitHub pauses the schedule after 60 days without repository activity.
 
 The theme defaults to the system preference. The accessible header toggle saves an explicit
 light/dark preference in the browser. Without JavaScript, the page remains usable in light mode.
@@ -44,8 +52,8 @@ stamp in `index.html`, so browsers fetch it again instead of reusing the copy fr
 deploy. CI fails when a stamp is out of date.
 
 `CHROMIUM_EXECUTABLE_PATH` can point to an existing Chromium installation instead of downloading one.
-The test server starts and stops automatically. GitHub Actions runs the same checks without any
-publishing or deployment step.
+The test server starts and stops automatically. The Website checks workflow in GitHub Actions runs
+the same checks and deploys nothing.
 
 ## Sharing assets
 

@@ -103,6 +103,8 @@ img { display: block; object-fit: contain; }
   --fensu: #ff6b00;
   --sqlbabel: #c9a800;
   --sqlload: #ff5268;
+  --sqlmetric: #94712d;
+  --dagnet: #8159fd;
   --code-bg: #fbfcfe;
   --code-fg: #2b3038;
   --faint: #98a0ad;
@@ -117,6 +119,7 @@ img { display: block; object-fit: contain; }
   --sqltide: #00d7dc;
   --sqlclean: #00c995;
   --sqlbabel: #ffe000;
+  --sqlmetric: #d3b16f;
   --code-bg: #111418;
   --code-fg: #c9cdd4;
   --faint: #626975;
@@ -238,17 +241,46 @@ html:not(.js) .snippet:has(.ui-window) { display: none; }
 .fensu { --accent: var(--fensu); --bad: #ac4200; } /* faults in fensu.io's own colour */
 [data-theme="dark"] .fensu { --bad: #ff9e5c; }
 .sqlbabel { --accent: var(--sqlbabel); }
+.sqlmetric { --accent: var(--sqlmetric); }
+.dagnet { --accent: var(--dagnet); }
 
-/* Releases */
-.releases { margin: 56px 0 0; }
-.releases figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; color: var(--muted); font-size: 14px; }
-.releases figcaption strong { color: var(--ink); font-weight: 600; }
-.releases figcaption a { color: var(--muted); text-decoration: none; }
-.releases figcaption a:hover { color: var(--ink); }
-.release-bars { display: flex; align-items: flex-end; gap: 2px; height: 56px; }
-.release-bars span { flex: 1; min-height: 1px; background: var(--ink); opacity: .22; border-radius: 1px 1px 0 0; }
-.release-axis { position: relative; height: 22px; margin-top: 6px; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 11px; }
-.release-axis span { position: absolute; top: 6px; }
+/* History: scripts/update-history.mjs draws it, a bar a day with the milestones over their dates. */
+.history { --label: 19px; margin: 72px 0 0; }
+.history figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; color: var(--muted); font-size: 14px; }
+.history figcaption > span { font-size: 17px; }
+.history figcaption strong { color: var(--ink); font-weight: 600; }
+.history figcaption a { color: var(--muted); text-decoration: none; }
+.history figcaption a:hover { color: var(--ink); }
+.history-chart { position: relative; margin-top: 28px; padding-top: calc(var(--rows) * var(--label) + 10px); }
+.history-plot { height: 252px; touch-action: pan-y; }
+.history-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.history-plot .history-weeks { display: none; }
+.history-plot svg { fill: var(--ink); } /* here, because the reflection's copy of the bars only inherits */
+.history-plot .bars { opacity: .5; }
+.history-plot .reflection { opacity: .13; }
+.history-plot .trend { fill: none; stroke: var(--blue); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+/* The axis, on the bars' feet: the drawing is 136 tall and they stand at 100. */
+.history-plot { position: relative; }
+.history-plot::after { content: ""; position: absolute; top: calc(100% * 100 / 136); left: 0; right: 0; border-top: 1px solid var(--muted); opacity: .6; }
+.history-months { position: relative; height: 20px; margin-top: 4px; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.history-months span { position: absolute; }
+.history-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; font-size: 12px; line-height: var(--label); }
+.history-marks li { --top: calc((var(--rows) - 1 - var(--row)) * var(--label)); position: absolute; top: var(--top); left: var(--x); white-space: nowrap; }
+.history-marks li.is-flipped { right: calc(100% - var(--x)); left: auto; }
+/* The stem, from the label down to the axis. */
+.history-marks li::before { content: ""; position: absolute; top: 4px; left: 0; height: calc((var(--row) + 1) * var(--label) + 6px + 252px * 100 / 136); border-left: 1px solid var(--mark, var(--muted)); opacity: .45; }
+.history-marks li.is-flipped::before { right: 0; left: auto; }
+.history-marks .mark { padding: 0 6px; color: var(--muted); pointer-events: auto; }
+.history-marks a { color: inherit; text-decoration: none; }
+.history-marks a:hover { text-decoration: underline; }
+.history-marks b { color: var(--mark, var(--ink)); font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; }
+.history-marks .is-first { --mark: var(--accent, var(--ink)); }
+.history-marks time, .history-marks .first { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.history-cursor { position: absolute; bottom: 24px; height: 252px; background: var(--ink); opacity: 0; pointer-events: none; }
+.history-readout { position: absolute; bottom: 0; padding: 0 8px; background: var(--background); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 22px; white-space: nowrap; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+.is-pointed .history-cursor { opacity: .16; }
+.is-pointed .history-readout { opacity: 1; }
+.history-note { max-width: 62em; margin: 12px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 
 .site-footer { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0 24px; font-size: 12px; line-height: 1.5; }
 .site-footer span:last-child { color: var(--muted); }
@@ -268,6 +300,25 @@ html:not(.js) .snippet:has(.ui-window) { display: none; }
 
 @media (max-width: 900px) {
   .tool-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Too narrow for a bar a day: a bar a week, a tick at each milestone, and the milestones listed below. */
+@media (max-width: 900px) {
+  .history { margin-top: 56px; }
+  .history-chart { margin-top: 20px; padding-top: 0; }
+  .history-plot { height: 190px; }
+  .history-plot .history-days { display: none; }
+  .history-plot .history-weeks { display: block; }
+  .history-months { margin-top: 8px; }
+  .history-marks { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 24px; margin-top: 14px; font-size: 14px; line-height: 24px; pointer-events: auto; }
+  .history-marks li, .history-marks li.is-flipped { position: static; display: flex; }
+  .history-marks li::before, .history-marks li.is-flipped::before { top: calc(190px * 100 / 136 + 1px); right: auto; left: var(--x); height: 12px; border-left-width: 2px; opacity: 1; pointer-events: none; }
+  .history-marks .mark { padding: 0; }
+  .history-marks b { font-size: 14px; }
+  .history-marks time { position: static; flex: none; width: 5em; height: auto; clip-path: none; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .history-marks .first { position: static; clip-path: none; }
+  .history-cursor { top: 0; bottom: auto; height: 190px; }
+  .history-readout { top: 196px; bottom: auto; }
 }
 
 /* The narrowest phones: the logo, GitHub, Discord and the theme toggle still fit on one line. */

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/update-history.mjs",
     "stamp": "node scripts/stamp-assets.mjs",
     "test": "playwright test"
   },
