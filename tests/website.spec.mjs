@@ -107,8 +107,6 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(caption).toHaveText('Streaming');
     await page.mouse.move(...await pointOn(tide));
     await expect(tide.locator('.label')).toHaveCSS('opacity', '1');
-    // Pointing at a hero layer shows that tool's card below.
-    await expect(grid.getByRole('link', { name: 'SQLTide website', exact: true })).toBeVisible();
     await expect(caption).toHaveCSS('opacity', '0');
     await page.mouse.move(5, 5);
     await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
@@ -179,6 +177,198 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     expect(pixels.corners, path).toEqual([0, 0, 0, 0]);
     expect(pixels.opaquePixels, path).toBeGreaterThan(0);
   }
+});
+
+test('the tool card stays on SQLBuild until another tool in the list is pointed at', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#tools');
+  const shown = page.locator('article.tool.is-active');
+  await page.clock.fastForward(30_000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  // Passing over the hero lights its layer but leaves the card alone.
+  const layer = page.getByRole('navigation', { name: 'Batch tools' }).getByRole('link', { name: /^SQLClean / });
+  await page.mouse.move(...await pointOn(layer));
+  await expect(layer).toHaveClass(/is-active/);
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  // So does passing over a layer that still has focus.
+  await layer.focus();
+  await page.mouse.move(5, 5);
+  const list = page.getByRole('navigation', { name: 'All tools' });
+  await list.getByRole('link', { name: 'SQLBuild', exact: true }).locator('.label').hover();
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  await page.mouse.move(...await pointOn(layer));
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  const name = list.getByRole('link', { name: 'SQLClean', exact: true });
+  await name.locator('.label').hover();
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLClean');
+});
+
+test('the SQLBuild, SQLTide and SQLBabel UIs draw at a readable size in the page theme', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, sidebar] of [[320, false], [390, false], [768, false], [1000, false], [1101, false], [1280, false], [1440, true], [1669, true]]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto('/');
+      for (const [tool, prefix] of [['SQLBuild', 'sqb'], ['SQLTide', 'sqt'], ['SQLBabel', 'sbl']]) {
+        await page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: tool, exact: true }).focus();
+        const holder = page.locator('article.tool.is-active .ui-window');
+        await holder.scrollIntoViewIfNeeded();
+        const ui = holder.locator(`.${prefix}-win`);
+        await expect(ui).toBeVisible();
+        if (tool !== 'SQLBabel') {
+          await expect(ui.locator(`.${prefix}-side`)).toBeVisible({ visible: sidebar });
+          await expect(ui.locator('img:visible')).toHaveCount(sidebar ? 1 : 0);
+        }
+        const light = await ui.evaluate((element) => getComputedStyle(element).backgroundColor === 'rgb(255, 255, 255)');
+        expect(light).toBe(theme === 'light');
+        // Drawn at its own size or larger, filling the card, with nothing cut off at the sides.
+        const [drawn, laidOut, room] = await ui.evaluate((element) => [element.getBoundingClientRect().width, element.offsetWidth, element.closest('.ui-window').clientWidth]);
+        expect(drawn).toBeGreaterThanOrEqual(laidOut - 0.5);
+        expect(Math.abs(drawn - room)).toBeLessThan(1);
+        const parts = ui.locator({ sqb: '.sqb-main, .sqb-metrics > div', sqt: '.sqt-main', sbl: '.sbl-code pre, .sbl-panel' }[prefix]);
+        expect(await parts.evaluateAll((all) => all.filter((part) => part.scrollWidth > part.clientWidth).length), `${tool} at ${width}`).toBe(0);
+      }
+    }
+  }
+});
+
+test('a UI loads once its card is on screen, and plays only while it is', async ({ page }) => {
+  const loaded = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/ui\/.*\.js$/.test(path)) loaded.push(path);
+  });
+  await page.setViewportSize({ width: 1440, height: 640 });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(loaded).toEqual([]);
+  await page.locator('#tools').scrollIntoViewIfNeeded();
+  await page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded();
+  const build = page.locator('.sqb-win');
+  await expect(build).toHaveAttribute('data-phase', 'running', { timeout: 10_000 });
+  expect(loaded).toEqual(['/ui/sqlbuild.js']);
+
+  // Off screen or in a hidden tab it stops where it is, then goes on from there.
+  const built = async () => Number((await build.textContent()).match(/(\d+) of 15 built/)?.[1] ?? 0);
+  const hideTab = (hidden) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  for (const [pause, resume] of [
+    [() => page.evaluate(() => scrollTo(0, 0)), () => page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded()],
+    [() => hideTab(true), () => hideTab(false)],
+  ]) {
+    await expect.poll(built).toBeGreaterThan(0);
+    await pause();
+    await page.waitForTimeout(400);
+    const paused = await built();
+    await page.waitForTimeout(1000);
+    expect(await built()).toBe(paused);
+    await resume();
+    // Starting over would take 3 s to build its first node.
+    await expect.poll(built, { timeout: 1500 }).toBeGreaterThan(paused);
+  }
+
+  // Hidden behind another card it stops too, and starts again from the beginning when picked.
+  const names = page.getByRole('navigation', { name: 'All tools' });
+  await names.getByRole('link', { name: 'SQLTide', exact: true }).focus();
+  await expect(page.locator('.sqt-win')).toBeVisible();
+  await page.waitForTimeout(500);
+  const hidden = await build.textContent();
+  await page.waitForTimeout(1000);
+  expect(await build.textContent()).toBe(hidden);
+  await names.getByRole('link', { name: 'SQLBuild', exact: true }).focus();
+  await expect(build).toHaveAttribute('data-phase', 'idle');
+  await expect(build).toContainText('15 nodes out of date');
+  await expect(build).toHaveAttribute('data-phase', 'running', { timeout: 10_000 });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded();
+  await expect(build).toBeVisible();
+  await page.waitForTimeout(3500);
+  await expect(build).toHaveAttribute('data-phase', 'idle');
+});
+
+for (const [tool, first, last] of [
+  ['SQLLoad', 'sqlload plan', 'peak memory'],
+  ['SQLClean', 'sqlclean check', 'Found 2 problems'],
+  ['Fensu', 'fensu check', 'Found 1 fault'],
+  ['SQLBabel', 'Parse as Snowflake', 'Translated and ran'],
+]) {
+  test(`the ${tool} demo plays once, rests on its result and starts again when picked`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await page.locator('.tool-grid').scrollIntoViewIfNeeded();
+    const names = page.getByRole('navigation', { name: 'All tools' });
+    const demo = page.locator(`article.${tool.toLowerCase()} [data-ui]`);
+    const start = demo.getByText(first).first();
+    const end = demo.getByText(last).first();
+    const heights = new Set();
+    const settle = async () => {
+      while (!await end.isVisible()) {
+        heights.add(await demo.evaluate((element) => element.offsetHeight));
+        await page.waitForTimeout(100);
+      }
+      heights.add(await demo.evaluate((element) => element.offsetHeight));
+    };
+    const shown = () => demo.evaluate((element) => element.innerText);
+
+    for (let round = 0; round < 2; round += 1) {
+      await names.getByRole('link', { name: tool, exact: true }).focus();
+      await expect(start).toBeVisible();
+      await expect(end).toBeHidden();
+      await settle();
+      const result = await shown();
+      await page.waitForTimeout(4000);
+      expect(await shown()).toBe(result);
+      await names.getByRole('link', { name: 'SQLBuild', exact: true }).focus();
+    }
+    expect(heights.size).toBe(1);
+
+    // Without motion it shows the result straight away.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await names.getByRole('link', { name: tool, exact: true }).focus();
+    await expect(end).toBeVisible({ timeout: 1000 });
+  });
+}
+
+test('a demo picked again while it was still playing starts over cleanly, and reduced motion ends it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page.locator('.tool-grid').scrollIntoViewIfNeeded();
+  const names = page.getByRole('navigation', { name: 'All tools' });
+  const load = names.getByRole('link', { name: 'SQLLoad', exact: true });
+  await load.focus();
+  await expect(page.locator('article.sqlload').getByText('Loads (3)')).toBeVisible();
+  // Which lines show, sampled from the moment it is picked again, as '1' or '0' for each line.
+  const samples = await page.evaluate(async () => {
+    const link = (key) => document.querySelector(`.tool-mark a[data-layer="${key}"]`);
+    link('sqlbuild').focus();
+    link('sqlload').focus();
+    const seen = [];
+    for (let i = 0; i < 30; i += 1) {
+      seen.push([...document.querySelectorAll('article.sqlload .ln')].map((line) => (line.style.visibility === 'hidden' ? 0 : 1)).join(''));
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    return seen;
+  });
+  expect(samples[0]).toMatch(/^0+$/);
+  expect(samples.at(-1)).toMatch(/^1/);
+  // Only ever from the top down: the run that was cut short would show its next lines out of turn.
+  for (const lines of samples) expect(lines).toMatch(/^1*0*$/);
+
+  const end = page.locator('article.sqlload').getByText('peak memory');
+  await expect(end).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(end).toBeVisible({ timeout: 500 });
 });
 
 test('the page text and metadata never say "AI" or a word starting with "agent"', async ({ page }) => {

@@ -111,7 +111,6 @@ img { display: block; object-fit: contain; }
   --warn: #aa6c16;
   --note: #7756b9;
   --kw: #1a56c4;
-  --arg: #0f766e;
 }
 
 :root[data-theme="dark"] {
@@ -126,7 +125,6 @@ img { display: block; object-fit: contain; }
   --warn: #f0c267;
   --note: #a78bfa;
   --kw: #5aa9e6;
-  --arg: #4dd6c4;
 }
 
 /* Hero */
@@ -181,6 +179,33 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .snippet { position: relative; display: flex; flex: 1; margin: 0 -24px; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: inherit; text-decoration: none; }
 .snippet:hover { text-decoration: none; }
 .snippet:focus-visible { outline-offset: -3px; }
+/* A product's UI, drawn live by its script in ui/. It is laid out up to --w by --h and scaled up to
+   fill a wider card: the whole window, the page without its sidebar, or the compact window. */
+.snippet:has([data-ui]) { container-type: inline-size; }
+.ui-window { --w: 420; --h: 720; flex: 1; min-width: 0; height: calc(var(--h) * max(1px, 100cqi / var(--w))); overflow: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.ui-window[data-ui="sqltide"] { --h: 520; }
+@container (max-width: 419px) {
+  .ui-window[data-ui="sqlbabel"] { --h: 756; }
+}
+@container (min-width: 540px) {
+  .ui-window { --w: 612; --h: 568; }
+  .ui-window[data-ui="sqltide"] { --h: 524; }
+  .ui-window[data-ui="sqlbabel"] { --h: 720; }
+}
+@container (min-width: 700px) {
+  .ui-window { --w: 760; }
+  .ui-window[data-ui="sqlbabel"] { --h: 484; }
+}
+/* SQLLoad prints the next command at the right of its plan; in a narrower card it would wrap to a line of its own. */
+@container (max-width: 699px) {
+  .terminal .hint { display: none; }
+}
+html:not(.js) .snippet:has(.ui-window) { display: none; }
+/* A command-line tool's demo: its terminal under the same title bar as the UI windows. tools.js plays it. */
+.demo { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.demo-bar { display: flex; flex: none; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-bottom: 1px solid var(--line); color: var(--faint); font: 10px var(--mono); }
+.demo-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.demo-bar span { margin-left: 8px; }
 .snippet .terminal { flex: 1; transition: background-color .15s ease; }
 .snippet:hover .terminal { background: var(--code-hover); }
 .snippet-hint { position: absolute; right: 16px; bottom: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--background); color: var(--blue); font-size: 12.5px; opacity: 0; transition: opacity .15s ease; }
@@ -196,21 +221,22 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .terminal .dim, .terminal .cm { color: var(--faint); }
 .terminal .ok { color: var(--ok); }
 .terminal .bad { color: var(--bad); }
-.terminal .warn, .terminal .prompt { color: var(--warn); }
+.terminal .warn { color: var(--warn); }
 .terminal .note { color: var(--note); }
 .terminal .kw { color: var(--kw); }
-.terminal .arg, .terminal .ty { color: var(--arg); }
-.terminal .fn { color: var(--note); }
-.terminal .str { color: var(--ok); }
 .terminal .num { color: var(--warn); }
-.terminal .strong { font-weight: 500; color: var(--ink); }
-.terminal .ok.strong { color: var(--ok); }
+.terminal .strong { font-weight: 500; }
+/* Fensu's file tree: a note beside each file, and the two files the fault is about picked out. */
+.terminal .tl .note { display: inline; color: var(--muted); }
+.terminal .tl.hot .nm, .terminal .tl.hot .note { color: var(--bad); }
+.terminal .tl-rule { display: block; margin: 12px 0; border-bottom: 1px solid var(--line); }
 
 .sqlbuild { --accent: var(--sqlbuild); }
 .sqltide { --accent: var(--sqltide); }
 .sqlload { --accent: var(--sqlload); }
 .sqlclean { --accent: var(--sqlclean); }
-.fensu { --accent: var(--fensu); }
+.fensu { --accent: var(--fensu); --bad: #ac4200; } /* faults in fensu.io's own colour */
+[data-theme="dark"] .fensu { --bad: #ff9e5c; }
 .sqlbabel { --accent: var(--sqlbabel); }
 
 /* Releases */
@@ -262,7 +288,8 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
   .tools { padding: 64px 0 48px; }
   .tool { padding-inline: 18px; }
   .snippet { margin-inline: -18px; }
-  .snippet .terminal { padding-inline: 18px; }
+  .snippet .terminal { padding-inline: 18px; font-size: 10.5px; }
+  .terminal .tl:not(.hot):not(.dir) { display: none; }
   .terminal .ln { padding-left: min(var(--hang, 0), 6ch); text-indent: calc(-1 * min(var(--hang, 0), 6ch)); }
 }
 
@@ -288,6 +315,10 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .is-exploded .tool { grid-row: 1; grid-column: 1; align-self: start; grid-template-rows: auto auto auto 1fr; border: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
 .is-exploded .tool.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease; }
 
+/* Wide enough for a product's whole UI at its own size. */
+@media (min-width: 1440px) {
+  .tool-x { grid-template-columns: minmax(0, 1fr) 762px; }
+}
 @media (max-width: 900px) {
   .tool-x { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }

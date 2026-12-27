@@ -6,12 +6,10 @@
 (() => {
   const TOWER = ['sqlclean', 'fensu', 'sqlbabel', 'sqlbuild', 'sqltide', 'sqlload']; // top to bottom
   const BRIM = ['sqlbuild', 'sqltide', 'sqlload'];
-  const CYCLE_MS = 4500;
   const DWELL_MS = 50; // how long the pointer stays on a layer before it takes over
 
   function init(section) {
     const grid = section.querySelector('.tool-grid');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const tools = [...grid.querySelectorAll(':scope > .tool')].map((article) => {
       const key = [...article.classList].find((name) => name !== 'tool');
       article.id = `tool-${key}`;
@@ -23,17 +21,11 @@
     let lastX = null;
     let lastY = null;
     let moved = false; // whether the pointermove being dispatched moved the pointer
-    let movedAt = -Infinity;
     window.addEventListener('pointermove', (event) => {
       moved = event.clientX !== lastX || event.clientY !== lastY;
       lastX = event.clientX;
       lastY = event.clientY;
-      if (moved) movedAt = performance.now();
     }, { capture: true, passive: true });
-    // A hero layer announces itself on pointerenter, just before the pointermove that caused it.
-    const ifPointerMoved = (fn) => setTimeout(() => {
-      if (performance.now() - movedAt < 60) fn();
-    });
     const logos = (tool) => [...tool.article.querySelectorAll('.tool-head img')].map((img) => img.cloneNode());
 
     const layout = document.createElement('div');
@@ -83,11 +75,9 @@
       from = null;
     });
     // A click on a layer picks its tool (stack.js knocks it).
-    mark.addEventListener('stack:choose', ({ detail }) => pick(detail, true));
+    mark.addEventListener('stack:choose', ({ detail }) => pick(detail));
 
     let current = null;
-    let timer = null;
-    let visible = false;
 
     // Hover picks a layer once the pointer has stayed on it for DWELL_MS, and not while the pointer
     // is heading for the card, so moving across to the card doesn't switch tools on the way.
@@ -128,17 +118,16 @@
       if (candidate === current) return;
       const due = Math.max(0, since + DWELL_MS - now);
       if (!heading && due === 0) {
-        pick(candidate, true);
+        pick(candidate);
         return;
       }
       // Check again shortly: by then the pointer has either stopped here or moved on.
       dwell = setTimeout(() => {
         from = null;
-        if (candidate && layerAt(lastX, lastY) === candidate) pick(candidate, true);
+        if (candidate && layerAt(lastX, lastY) === candidate) pick(candidate);
       }, heading ? DWELL_MS * 2 : due);
     }
-    function pick(key, byPerson) {
-      if (byPerson) stopCycle();
+    function pick(key) {
       if (key === current) return;
       current = key;
       mark.dispatchEvent(new CustomEvent('stack:pick', { detail: key }));
@@ -147,30 +136,110 @@
         // A card fading out stays visible for a moment; inert keeps Tab from landing in it.
         tool.article.inert = tool.key !== key;
       }
+      const demo = demos.find((each) => each.key === key);
+      if (demo?.play) start(demo);
+      playDemos();
     }
-    function stopCycle() {
-      clearInterval(timer);
-      timer = 'stopped';
+
+    // Each card plays its product's demo, from the beginning every time its tool is picked, and only
+    // while it is on screen. A product's UI (ui/) loads the first time its card shows, then registers
+    // through SQLStackDemo: `reset` draws the first frame, `play` runs the demo with the sleep it is
+    // given, and `rest` draws the end of a demo that plays once. With reduced motion the demo doesn't
+    // play: it shows `rest`, or the first frame of one that loops.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const demos = [...grid.querySelectorAll('[data-ui]')].map((root) => ({ root, key: root.dataset.ui, onScreen: false, playing: false, loaded: false, run: 0, wake: null }));
+    window.SQLStackDemo = (root, steps) => {
+      const demo = demos.find((each) => each.root === root);
+      Object.assign(demo, steps);
+      start(demo);
+    };
+    function start(demo) {
+      demo.run += 1; // a run already under way stops at its next step
+      demo.wake = null;
+      const { run } = demo;
+      demo.reset();
+      if (reduced.matches) {
+        demo.rest?.();
+        return;
+      }
+      const showing = () => (demo.playing ? Promise.resolve() : new Promise((done) => { demo.wake = done; }));
+      const sleep = (ms) => new Promise((done) => {
+        setTimeout(() => { if (run === demo.run) done(); }, ms);
+      }).then(showing);
+      showing().then(() => demo.play(sleep));
     }
-    // Until someone picks a tool, show each in turn while the section is on screen. Not on a phone,
-    // where the card sits below the stack at its own height, so cycling would move the page.
-    if (!reduced.matches && !matchMedia('(max-width: 620px)').matches) {
-      timer = setInterval(() => {
-        if (!visible || document.hidden) return;
-        const at = tools.findIndex((tool) => tool.key === current);
-        pick(tools[(at + 1) % tools.length].key, false);
-      }, CYCLE_MS);
+    function load(demo) {
+      demo.loaded = true;
+      const style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = demo.root.dataset.style;
+      style.onload = () => {
+        const script = document.createElement('script');
+        script.src = demo.root.dataset.src;
+        document.head.append(script);
+      };
+      document.head.append(style);
     }
-    reduced.addEventListener('change', () => { if (reduced.matches) stopCycle(); });
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.4 }).observe(layout);
-    // Focusing a name here, or pointing at a layer in the hero, shows that tool. Pointing at this
-    // mark goes through aim() above instead.
-    document.addEventListener('stack:active', ({ detail }) => {
-      if (!detail.tool || !byKey(detail.tool)) return;
-      if (detail.link === document.activeElement) pick(detail.tool, true);
-      else if (!mark.contains(detail.link)) ifPointerMoved(() => pick(detail.tool, true));
+    function playDemos() {
+      for (const demo of demos) {
+        demo.playing = demo.onScreen && demo.key === current && !document.hidden;
+        if (!demo.playing) continue;
+        if (demo.root.dataset.src && !demo.loaded) load(demo);
+        demo.wake?.();
+        demo.wake = null;
+      }
+    }
+
+    // A terminal types its commands and prints their output a line at a time, as on the tool's site.
+    // Lines hold their place while hidden, so the card keeps its height.
+    for (const { root } of demos.filter((demo) => !demo.root.dataset.src)) {
+      const lines = [...root.querySelectorAll('.ln:not(.tl)')].map((line) => {
+        const command = line.querySelector('.cmd');
+        return { line, command, text: command?.textContent };
+      });
+      window.SQLStackDemo(root, {
+        reset() {
+          for (const { line } of lines) line.style.visibility = 'hidden';
+        },
+        async play(sleep) {
+          await sleep(500);
+          for (const { line, command, text } of lines) {
+            if (command) command.textContent = '';
+            line.style.visibility = '';
+            for (let typed = 1; typed <= text?.length; typed += 1) {
+              command.textContent = text.slice(0, typed);
+              await sleep(typed < text.length ? 26 : 360);
+            }
+            if (!command) await sleep(line.textContent === '…' ? 380 : 55);
+          }
+        },
+        rest() {
+          for (const { line, command, text } of lines) {
+            line.style.visibility = '';
+            if (command) command.textContent = text;
+          }
+        },
+      });
+    }
+
+    // On screen once it has cleared the bottom quarter, so a demo that plays once isn't over before
+    // someone scrolling down reaches it.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) demos.find((demo) => demo.root === entry.target).onScreen = entry.isIntersecting;
+      playDemos();
+    }, { rootMargin: '0px 0px -25% 0px' });
+    for (const { root } of demos) observer.observe(root);
+    document.addEventListener('visibilitychange', playDemos);
+    reduced.addEventListener('change', () => {
+      for (const demo of demos) if (demo.play) start(demo);
     });
-    pick(tools[0].key, false);
+
+    // Focusing a name here, or focusing or tapping a layer in the hero, shows that tool. Pointing at
+    // this mark goes through aim() above instead, and passing over the hero leaves the card alone.
+    document.addEventListener('stack:active', ({ detail }) => {
+      if (byKey(detail.tool) && !detail.hover) pick(detail.tool);
+    });
+    pick(tools[0].key); // SQLBuild, until someone picks another
   }
 
   document.addEventListener('DOMContentLoaded', () => {

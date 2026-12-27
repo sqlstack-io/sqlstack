@@ -19,6 +19,12 @@ The header uses the SQLStack logo lockup (mark and wordmark) as transparent ligh
 `assets/icons/sqlstack.png` and `sqlstack-dark.png` are the mark alone, cropped from the same
 artwork, for product sites that credit SQLStack.
 
+Each tool card plays the demo from that product's front page. SQLBuild, SQLTide and SQLBabel show the
+same HTML windows as the heroes of their sites: `ui/` holds each one's script and styles, adapted from
+`website/public/ui-hero.js` (`pg-hero.js` for SQLBabel) and `styles.css` in that product's repository.
+SQLLoad, SQLClean and Fensu type one of their front page's terminal panels, copied into `index.html`.
+`tools.js` starts, pauses and restarts all six. Copy changes across by hand when a product's hero changes.
+
 The theme defaults to the system preference. The accessible header toggle saves an explicit
 light/dark preference in the browser. Without JavaScript, the page remains usable in light mode.
 
