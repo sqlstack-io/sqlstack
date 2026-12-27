@@ -495,7 +495,7 @@ test('a tool name beside the mark shows its card when pointed at and opens its s
 // Opens the page with its chart drawn from this history. It is a real page load, because Chromium 156 sends no
 // pointerleave in a page put in place with setContent.
 async function openHistory(page, history, now) {
-  const body = drawHistory(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { releases: 0, imported: 0, ...history }, Date.parse(now));
+  const body = drawHistory(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { releases: 0, ...history }, Date.parse(now));
   await page.unrouteAll();
   await page.route((url) => url.pathname === '/', (route) => route.fulfill({ contentType: 'text/html', body }));
   await page.goto('/');

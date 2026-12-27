@@ -103,6 +103,8 @@ img { display: block; object-fit: contain; }
   --fensu: #ff6b00;
   --sqlbabel: #c9a800;
   --sqlload: #ff5268;
+  --sqlmetric: #d3b16f;
+  --dagnet: #8159fd;
   --code-bg: #fbfcfe;
   --code-fg: #2b3038;
   --faint: #98a0ad;
@@ -238,6 +240,8 @@ html:not(.js) .snippet:has(.ui-window) { display: none; }
 .fensu { --accent: var(--fensu); --bad: #ac4200; } /* faults in fensu.io's own colour */
 [data-theme="dark"] .fensu { --bad: #ff9e5c; }
 .sqlbabel { --accent: var(--sqlbabel); }
+.sqlmetric { --accent: var(--sqlmetric); }
+.dagnet { --accent: var(--dagnet); }
 
 /* History: scripts/update-history.mjs draws it, a bar a day with the milestones over their dates. */
 .history { --label: 19px; margin: 72px 0 0; }

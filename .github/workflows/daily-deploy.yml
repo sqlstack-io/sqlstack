@@ -1,10 +1,13 @@
 name: Daily deploy
 
-# Rebuilds the site every day, so its history chart stays up to date. The build draws the chart
-# (npm run build), and nothing is committed. CLOUDFLARE_DEPLOY_HOOK is a deploy hook for main.
+# Rebuilds the site, so its history chart stays up to date. The build draws the chart (npm run build),
+# and nothing is committed. CLOUDFLARE_DEPLOY_HOOK is a deploy hook for main.
+#
+# The schedule is off until Cloudflare Pages runs npm run build and that secret exists. Then run this
+# once by hand, and uncomment the schedule if it passes.
 on:
-  schedule:
-    - cron: '23 5 * * *'
+  # schedule:
+  #   - cron: '23 5 * * *'
   workflow_dispatch:
 
 permissions:

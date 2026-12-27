@@ -25,12 +25,13 @@ same HTML windows as the heroes of their sites: `ui/` holds each one's script an
 SQLLoad, SQLClean and Fensu type one of their front page's terminal panels, copied into `index.html`.
 `tools.js` starts, pauses and restarts all six. Copy changes across by hand when a product's hero changes.
 
-The history chart shows commits per day to every public SQLStack repository. `npm run build` draws it into
-`index.html`; Cloudflare Pages runs that on every deploy, and `.github/workflows/daily-deploy.yml` asks for
-a deploy each day, so the chart stays current without commits. The copy in the repository is what local
-previews and tests show. Milestones and repositories are listed in `scripts/update-history.mjs`. The daily
-workflow needs a Cloudflare Pages deploy hook for `main` in the `CLOUDFLARE_DEPLOY_HOOK` secret, and GitHub
-pauses it when this repository has had no activity for 60 days.
+The history chart shows commits per day to every public SQLStack repository, without merges, `[bot]` commits
+and SQLBuild's imported first commits. `npm run build` draws it into `index.html`, from the milestones and
+repositories listed in `scripts/update-history.mjs`. Local previews and tests show the copy in the repository.
+
+To keep the chart current without commits, set the Cloudflare Pages build command to `npm run build`, save a
+Pages deploy hook for `main` as the `CLOUDFLARE_DEPLOY_HOOK` Actions secret, run the Daily deploy workflow
+once, then uncomment its schedule. GitHub pauses the schedule after 60 days without repository activity.
 
 The theme defaults to the system preference. The accessible header toggle saves an explicit
 light/dark preference in the browser. Without JavaScript, the page remains usable in light mode.

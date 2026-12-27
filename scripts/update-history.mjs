@@ -1,6 +1,6 @@
 // Draws the history chart in index.html: commits a day to every public SQLStack repository, with the
 // moments that matter marked on it. Cloudflare Pages runs it on every deploy (npm run build) and
-// .github/workflows/daily-deploy.yml asks for a deploy each day. It reads the repositories with git,
+// .github/workflows/daily-deploy.yml can ask for a deploy each day. It reads the repositories with git,
 // so it needs no token.
 //
 //   npm run build
@@ -20,11 +20,11 @@ const MILESTONES = [
   { date: '2026-05-05', tool: 'SQLBuild', link: 'releases/tag/v0.2.0' },
   { date: '2026-07-19', tool: 'Fensu', link: 'releases/tag/v0.2.0' },
   { date: '2026-07-31', tool: 'SQLTide', link: 'releases/tag/v0.2.0' },
-  { date: '2026-09-09', tool: 'Fensu', what: 'checks Rust', link: 'releases/tag/v0.15.0' },
+  { date: '2026-09-09', tool: 'Fensu', what: 'for Rust', link: 'releases/tag/v0.15.0' },
   { date: '2026-10-16', tool: 'SQLBuild', what: 'moves to Rust', link: 'pull/1116' },
   { date: '2026-10-31', tool: 'SQLClean', link: 'releases/tag/v0.1.0' },
   { date: '2026-11-03', tool: 'SQLLoad', link: 'releases/tag/v0.1.0' },
-  { date: '2026-11-06', tool: 'SQLBuild', what: 'gets a web UI', link: 'pull/1329' },
+  { date: '2026-11-06', tool: 'SQLBuild', what: 'UI', link: 'pull/1329' },
   { date: '2026-11-10', tool: 'SQLBabel', link: 'releases/tag/v0.3.0' },
   { date: '2026-12-20', tool: 'SQLMetric', link: 'releases/tag/v0.1.0' },
   { date: '2026-12-20', tool: 'DagNet', link: 'releases/tag/v0.0.2' },
@@ -61,7 +61,7 @@ function placeLabels(milestones, days) {
 
 // The page with its chart redrawn. `commits` are the times of the commits it counts, and `now` ends it
 // at the last whole day, because a day that has just begun would always look like a drop.
-export function drawHistory(html, { commits, releases, imported }, now, milestones = MILESTONES) {
+export function drawHistory(html, { commits, releases }, now, milestones = MILESTONES) {
   const start = Math.floor(Math.min(...commits) / DAY) * DAY;
   const end = Math.floor(now / DAY) * DAY;
   const days = (end - start) / DAY;
@@ -111,7 +111,7 @@ export function drawHistory(html, { commits, releases, imported }, now, mileston
             <div class="history-months" aria-hidden="true">${months.join('')}</div>
             <ol class="history-marks" aria-label="Milestones">${list}</ol>
           </div>
-          <p class="history-note">Commits to the main branch of every public SQLStack repository. The line is the ${AVERAGE}-day average. Merges, automated commits and forks are left out${imported ? `, and so are ${number(imported)} commits imported on the first day` : ''}.</p>
+          <p class="history-note">Commits to the main branch of every public SQLStack repository. The line is the ${AVERAGE}-day average.</p>
         </figure>`;
   const pattern = /<figure class="history"[\s\S]*?<\/figure>/;
   if (!pattern.test(html)) throw new Error('index.html has no history chart');
@@ -121,7 +121,7 @@ export function drawHistory(html, { commits, releases, imported }, now, mileston
 async function readHistory() {
   const git = async (...parameters) => (await promisify(execFile)('git', parameters, { maxBuffer: 64 * 1024 * 1024 })).stdout.split('\n').filter(Boolean);
   const folder = mkdtempSync(join(tmpdir(), 'history-'));
-  const history = { commits: [], releases: 0, imported: 0 };
+  const history = { commits: [], releases: 0 };
   try {
     await Promise.all(REPOSITORIES.map(async (repository) => {
       const clone = join(folder, repository);
@@ -133,8 +133,8 @@ async function readHistory() {
         const [time] = line.split(' ', 1);
         const commit = Date.parse(time);
         if (line.endsWith('[bot]')) continue;
-        if (repository === IMPORTED.repository && commit < IMPORTED.before) history.imported += 1;
-        else history.commits.push(commit);
+        if (repository === IMPORTED.repository && commit < IMPORTED.before) continue;
+        history.commits.push(commit);
       }
     }));
   } finally {
@@ -147,5 +147,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const page = new URL('../index.html', import.meta.url);
   const history = await readHistory();
   writeFileSync(page, drawHistory(readFileSync(page, 'utf8'), history, Date.now()));
-  console.log(`${history.commits.length} commits, ${history.releases} releases, ${history.imported} imported commits left out`);
+  console.log(`${history.commits.length} commits, ${history.releases} releases`);
 }
