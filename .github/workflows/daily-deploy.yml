@@ -1,0 +1,39 @@
+name: Daily deploy
+
+# Rebuilds the site every day, so its history chart stays up to date. The build draws the chart
+# (npm run build), and nothing is committed. CLOUDFLARE_DEPLOY_HOOK is a deploy hook for main.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask Cloudflare Pages for a deploy
+        run: curl --fail --silent --show-error -X POST "$HOOK"
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+      - name: Wait for sqlstack.io to show yesterday
+        run: |
+          yesterday=$(date -u -d yesterday +%F)
+          for attempt in $(seq 20); do
+            curl -s https://sqlstack.io/ | grep -q "data-through=\"$yesterday\"" && exit 0
+            sleep 30
+          done
+          echo "sqlstack.io's history chart still ends before $yesterday" && exit 1
+      - name: Check that the chart counts every public repository
+        if: always()
+        run: |
+          names=$(gh repo list sqlstack-io --visibility public --source --limit 200 --json name --jq '.[].name')
+          for name in $names; do
+            grep -q "'$name'" scripts/update-history.mjs || missing="$missing $name"
+          done
+          [ -z "$missing" ] || { echo "Add to scripts/update-history.mjs:$missing"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}

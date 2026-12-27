@@ -10,7 +10,7 @@ Serve this directory with any static web server. For example:
 python3 -m http.server 4173
 ```
 
-Open `http://localhost:4173`. No build step or package installation is required to serve the site.
+Open `http://localhost:4173`. No build step or package installation is required to preview the site.
 
 The page uses self-hosted Inter and Space Grotesk fonts. Their licenses are included in
 `assets/fonts/`. Product icons are optimized PNG derivatives of the original brand artwork.
@@ -25,9 +25,12 @@ same HTML windows as the heroes of their sites: `ui/` holds each one's script an
 SQLLoad, SQLClean and Fensu type one of their front page's terminal panels, copied into `index.html`.
 `tools.js` starts, pauses and restarts all six. Copy changes across by hand when a product's hero changes.
 
-The releases chart counts every GitHub release of the tools on the page, one bar a week since the first.
-`.github/workflows/releases.yml` redraws it every day and commits the result to `main`, which deploys
-the site. To redraw it by hand, run `node scripts/update-releases.mjs`.
+The history chart shows commits per day to every public SQLStack repository. `npm run build` draws it into
+`index.html`; Cloudflare Pages runs that on every deploy, and `.github/workflows/daily-deploy.yml` asks for
+a deploy each day, so the chart stays current without commits. The copy in the repository is what local
+previews and tests show. Milestones and repositories are listed in `scripts/update-history.mjs`. The daily
+workflow needs a Cloudflare Pages deploy hook for `main` in the `CLOUDFLARE_DEPLOY_HOOK` secret, and GitHub
+pauses it when this repository has had no activity for 60 days.
 
 The theme defaults to the system preference. The accessible header toggle saves an explicit
 light/dark preference in the browser. Without JavaScript, the page remains usable in light mode.
@@ -48,8 +51,8 @@ stamp in `index.html`, so browsers fetch it again instead of reusing the copy fr
 deploy. CI fails when a stamp is out of date.
 
 `CHROMIUM_EXECUTABLE_PATH` can point to an existing Chromium installation instead of downloading one.
-The test server starts and stops automatically. GitHub Actions runs the same checks without any
-publishing or deployment step.
+The test server starts and stops automatically. The Website checks workflow in GitHub Actions runs
+the same checks and deploys nothing.
 
 ## Sharing assets
 

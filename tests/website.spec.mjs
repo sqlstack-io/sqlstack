@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { drawReleases } from '../scripts/update-releases.mjs';
+import { drawHistory } from '../scripts/update-history.mjs';
 
 // A point on screen where this hero layer is the one on top. Each layer's link covers its whole
 // stack and takes the pointer only over the shapes it draws, so the link's centre may be another layer.
@@ -492,37 +492,79 @@ test('a tool name beside the mark shows its card when pointed at and opens its s
   await context.close();
 });
 
-test('the releases chart counts every release since the first, a week to a bar', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+const drawnHistory = (history, now) => drawHistory(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { releases: 0, imported: 0, ...history }, Date.parse(now));
+
+test('the history chart has a bar for each whole day, and one for each week on phones', async ({ browser }) => {
+  // 1 to 9 December: 2 commits on the 1st, 1 on the 2nd, 4 on the 9th. The 10th isn't over.
+  const commits = ['2026-12-01T23:59:59Z', '2026-12-10T00:00:00Z', '2026-12-02T01:30:00+01:00', '2026-12-01T00:00:00Z', ...Array(4).fill('2026-12-09T23:59:59Z')].map((time) => Date.parse(time));
+  const html = drawnHistory({ commits, releases: 1234 }, '2026-12-10T18:00:00Z');
+  const heights = (page, name) => page.locator(`#history-${name}`).evaluate((path) => [...path.getAttribute('d').matchAll(/M([\d.]+) 100v-([\d.]+)/g)].map(([, x, height]) => [Math.floor(x), Number(height)]));
+
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await desktop.goto('/');
+  await desktop.setContent(html);
+  await expect(desktop.locator('#history-title')).toHaveText('7 commits and 1,234 releases since December 2026');
+  await expect(desktop.locator('.history-weeks')).toBeHidden();
+  expect(await heights(desktop, 'days')).toEqual([[0, 50], [1, 25], [8, 100]]);
+  const plot = desktop.locator('.history-plot');
+  await plot.scrollIntoViewIfNeeded();
+  const readout = desktop.locator('.history-readout');
+  const { width, height } = await plot.boundingBox();
+  for (const [day, text] of [[0, '1 Dec 2026 · 2 commits'], [1, '2 Dec 2026 · 1 commit'], [2, '3 Dec 2026 · 0 commits'], [8, '9 Dec 2026 · 4 commits']]) {
+    await plot.hover({ position: { x: ((day + 0.5) / 9) * width, y: height / 2 } });
+    await expect(readout).toHaveText(text);
+    await expect(readout).toHaveCSS('opacity', '1');
+  }
+  await desktop.mouse.move(0, 0);
+  await expect(readout).toHaveCSS('opacity', '0');
+  await desktop.close();
+
+  // Weeks end on the last day: 1 and 2 December, then the 3rd to the 9th.
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const phone = await context.newPage();
+  await phone.goto('/');
+  await phone.setContent(html);
+  await expect(phone.locator('.history-days')).toBeHidden();
+  expect(await heights(phone, 'weeks')).toEqual([[0, 75], [2, 100]]);
+  const weeks = phone.locator('.history-plot');
+  await weeks.scrollIntoViewIfNeeded();
+  const box = await weeks.boundingBox();
+  for (const [day, text] of [[1.8, '1 Dec – 2 Dec 2026 · 3 commits'], [2.2, '3 Dec – 9 Dec 2026 · 4 commits']]) {
+    await weeks.tap({ position: { x: (day / 9) * box.width, y: 40 } });
+    await expect(phone.locator('.history-readout')).toHaveText(text);
+    await expect(phone.locator('.history-readout')).toHaveCSS('opacity', '1');
+  }
+  await phone.locator('.history-note').tap();
+  await expect(phone.locator('.history-readout')).toHaveCSS('opacity', '0');
+  await context.close();
+});
+
+test('the history chart stays readable as it grows', async ({ page }) => {
   await page.goto('/');
-  const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const draw = (dates, now) => page.setContent(drawReleases(source, dates.map((date) => Date.parse(date)), Date.parse(now)));
-  const heights = () => page.locator('.release-bars span').evaluateAll((bars) => bars.map((bar) => bar.style.height));
-  const axis = page.locator('.release-axis span');
-
-  // Three weeks back from 27 December at noon: from the 6th, the 13th and the 20th, each at noon.
-  await draw(['2026-12-20T12:00:01Z', '2026-12-27T11:00:00Z', '2026-12-20T11:59:59Z', '2026-12-07T00:00:00Z', '2026-12-26T00:00:00Z', '2026-12-08T00:00:00Z', '2026-12-09T00:00:00Z', '2026-12-10T00:00:00Z'], '2026-12-27T12:00:00Z');
-  await expect(page.locator('#releases-title')).toHaveText('8 releases since December 2026');
-  expect(await heights()).toEqual(['100%', '25%', '75%']);
-  await expect(page.locator('.release-bars')).toHaveAttribute('aria-label', 'Releases per week across the tools above, 7 December 2026 to 27 December 2026.');
-  await expect(axis).toHaveText(['Dec']);
-
-  // Each month is labelled where it starts: 1 June is 26.5 days into these 35 weeks.
-  const first = '2026-05-05T22:09:15Z';
-  await draw([first], '2027-01-05T12:00:00Z');
-  await expect(axis).toHaveText(['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
-  expect(await axis.nth(1).evaluate((label) => label.style.left)).toBe('10.8%');
-
-  // Years on, the labels thin out rather than run into each other or off the page.
-  await draw([first], '2028-02-10T12:00:00Z');
-  await expect(axis).toHaveText(['May', 'Jul', 'Oct', '2027', 'Apr', 'Jul', 'Oct', '2028']);
-  for (const width of [320, 390]) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const now of ['2026-12-27', '2027-04-10', '2027-06-20', '2028-02-10', '2028-08-01', '2029-06-20']) {
-      await draw([first], `${now}T12:00:00Z`);
-      const boxes = await axis.evaluateAll((labels) => labels.map((label) => [label.getBoundingClientRect().left, label.getBoundingClientRect().right]));
-      boxes.forEach(([left], index) => { if (index) expect(left, `${now} at ${width}`).toBeGreaterThan(boxes[index - 1][1]); });
-      expect(boxes.at(-1)[1], `${now} at ${width}`).toBeLessThan(width);
+  for (const now of ['2026-12-27', '2027-04-10', '2027-12-20', '2029-06-20']) {
+    await page.setContent(drawnHistory({ commits: [Date.parse('2026-05-03T12:00:00Z')] }, `${now}T12:00:00Z`));
+    for (const width of [1440, 901, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const problems = await page.evaluate(() => {
+        const box = (element) => element.getBoundingClientRect();
+        const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const found = [];
+        const labels = [...document.querySelectorAll('.history-marks a')].concat(...document.querySelectorAll('.history-months span'));
+        labels.forEach((label, index) => {
+          if (box(label).left < 0 || box(label).right > innerWidth) found.push(`${label.textContent} is cut off`);
+          for (const other of labels.slice(index + 1)) if (overlap(box(label), box(other))) found.push(`${label.textContent} touches ${other.textContent}`);
+        });
+        if (innerWidth > 900) for (const mark of document.querySelectorAll('.history-marks li')) {
+          const x = mark.classList.contains('is-flipped') ? box(mark).right : box(mark).left;
+          for (const label of document.querySelectorAll('.history-marks a')) {
+            const { left, right, top } = box(label);
+            if (x > left + 1 && x < right - 1 && top > box(mark).top + 1) found.push(`the stem of ${mark.textContent} crosses ${label.textContent}`);
+          }
+        }
+        if (document.documentElement.scrollWidth > innerWidth) found.push('the page scrolls sideways');
+        return found;
+      });
+      expect(problems, `${now} at ${width}`).toEqual([]);
     }
   }
 });
