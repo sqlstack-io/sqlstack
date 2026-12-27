@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const page = new URL('../index.html', import.meta.url);
 const html = readFileSync(page, 'utf8');
-const stamped = html.replace(/(\s(?:href|src|data-style|data-src)=")([\w./-]+\.(?:css|js))(?:\?v=[^"]*)?(?=")/g, (_, before, file) => {
+const stamped = html.replace(/(\s(?:href|src)=")([\w./-]+\.(?:css|js))(?:\?v=[^"]*)?(?=")/g, (_, before, file) => {
   const hash = createHash('sha256').update(readFileSync(new URL(`../${file}`, import.meta.url))).digest('hex').slice(0, 8);
   return `${before}${file}?v=${hash}`;
 });

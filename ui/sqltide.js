@@ -3,7 +3,7 @@
 // staged deployment and the stable views switch to it one at a time, then it opens the previous
 // deployment from the list and rolls back to it. Labels and colours come from the UI; the IDs and
 // row counts are illustrative. Here it fills its tool card. styles.css sets the size it is laid out
-// at (--w by --h) from the card's width, and tools.js loads it once the card shows, then plays it.
+// at (--w by --h) from the card's width, and tools.js plays it.
 (function () {
   var root = document.querySelector('[data-ui="sqltide"]');
 
@@ -14,6 +14,7 @@
   // The size the window is laid out at.
   var W;
   var H;
+  var AWAY = 800; // where the pointer waits, past the right edge at any size
 
   function icon(d) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -184,7 +185,7 @@
     root.querySelectorAll('.is-pressed').forEach(function (el) {
       el.classList.remove('is-pressed');
     });
-    move(W + 40, H - 60, 0);
+    move(AWAY, H - 60, 0);
   }
 
   function move(x, y, ms) {
