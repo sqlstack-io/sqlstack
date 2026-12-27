@@ -107,8 +107,6 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     await expect(caption).toHaveText('Streaming');
     await page.mouse.move(...await pointOn(tide));
     await expect(tide.locator('.label')).toHaveCSS('opacity', '1');
-    // Pointing at a hero layer shows that tool's card below.
-    await expect(grid.getByRole('link', { name: 'SQLTide website', exact: true })).toBeVisible();
     await expect(caption).toHaveCSS('opacity', '0');
     await page.mouse.move(5, 5);
     await expect(tide.locator('.label')).toHaveCSS('opacity', '0');
@@ -178,6 +176,42 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
     }, path);
     expect(pixels.corners, path).toEqual([0, 0, 0, 0]);
     expect(pixels.opaquePixels, path).toBeGreaterThan(0);
+  }
+});
+
+test('the tool card stays on SQLBuild until another tool in the list is pointed at', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#tools');
+  const shown = page.locator('article.tool.is-active');
+  await page.clock.fastForward(30_000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  // Passing over the hero lights its layer but leaves the card alone.
+  const layer = page.getByRole('navigation', { name: 'Batch tools' }).getByRole('link', { name: /^SQLClean / });
+  await page.mouse.move(...await pointOn(layer));
+  await expect(layer).toHaveClass(/is-active/);
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  const name = page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'SQLClean', exact: true });
+  await name.locator('.label').hover();
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLClean');
+});
+
+test('SQLBuild and SQLTide show their UI in the page theme at every card width', async ({ page }) => {
+  for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: theme });
+    for (const [width, crop] of [[390, 'compact'], [768, 'page'], [1000, 'compact'], [1280, 'page'], [1536, 'window']]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      for (const tool of ['SQLBuild', 'SQLTide']) {
+        await page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: tool, exact: true }).focus();
+        const image = page.locator('article.tool.is-active .snippet img:visible');
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((img) => img.naturalWidth && new URL(img.currentSrc).pathname))
+          .toBe(`/assets/ui/${tool.toLowerCase()}-${crop}${theme === 'dark' ? '-dark' : ''}.webp`);
+      }
+    }
   }
 });
 

@@ -6,12 +6,10 @@
 (() => {
   const TOWER = ['sqlclean', 'fensu', 'sqlbabel', 'sqlbuild', 'sqltide', 'sqlload']; // top to bottom
   const BRIM = ['sqlbuild', 'sqltide', 'sqlload'];
-  const CYCLE_MS = 4500;
   const DWELL_MS = 50; // how long the pointer stays on a layer before it takes over
 
   function init(section) {
     const grid = section.querySelector('.tool-grid');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const tools = [...grid.querySelectorAll(':scope > .tool')].map((article) => {
       const key = [...article.classList].find((name) => name !== 'tool');
       article.id = `tool-${key}`;
@@ -23,17 +21,11 @@
     let lastX = null;
     let lastY = null;
     let moved = false; // whether the pointermove being dispatched moved the pointer
-    let movedAt = -Infinity;
     window.addEventListener('pointermove', (event) => {
       moved = event.clientX !== lastX || event.clientY !== lastY;
       lastX = event.clientX;
       lastY = event.clientY;
-      if (moved) movedAt = performance.now();
     }, { capture: true, passive: true });
-    // A hero layer announces itself on pointerenter, just before the pointermove that caused it.
-    const ifPointerMoved = (fn) => setTimeout(() => {
-      if (performance.now() - movedAt < 60) fn();
-    });
     const logos = (tool) => [...tool.article.querySelectorAll('.tool-head img')].map((img) => img.cloneNode());
 
     const layout = document.createElement('div');
@@ -83,11 +75,9 @@
       from = null;
     });
     // A click on a layer picks its tool (stack.js knocks it).
-    mark.addEventListener('stack:choose', ({ detail }) => pick(detail, true));
+    mark.addEventListener('stack:choose', ({ detail }) => pick(detail));
 
     let current = null;
-    let timer = null;
-    let visible = false;
 
     // Hover picks a layer once the pointer has stayed on it for DWELL_MS, and not while the pointer
     // is heading for the card, so moving across to the card doesn't switch tools on the way.
@@ -128,17 +118,16 @@
       if (candidate === current) return;
       const due = Math.max(0, since + DWELL_MS - now);
       if (!heading && due === 0) {
-        pick(candidate, true);
+        pick(candidate);
         return;
       }
       // Check again shortly: by then the pointer has either stopped here or moved on.
       dwell = setTimeout(() => {
         from = null;
-        if (candidate && layerAt(lastX, lastY) === candidate) pick(candidate, true);
+        if (candidate && layerAt(lastX, lastY) === candidate) pick(candidate);
       }, heading ? DWELL_MS * 2 : due);
     }
-    function pick(key, byPerson) {
-      if (byPerson) stopCycle();
+    function pick(key) {
       if (key === current) return;
       current = key;
       mark.dispatchEvent(new CustomEvent('stack:pick', { detail: key }));
@@ -148,29 +137,12 @@
         tool.article.inert = tool.key !== key;
       }
     }
-    function stopCycle() {
-      clearInterval(timer);
-      timer = 'stopped';
-    }
-    // Until someone picks a tool, show each in turn while the section is on screen. Not on a phone,
-    // where the card sits below the stack at its own height, so cycling would move the page.
-    if (!reduced.matches && !matchMedia('(max-width: 620px)').matches) {
-      timer = setInterval(() => {
-        if (!visible || document.hidden) return;
-        const at = tools.findIndex((tool) => tool.key === current);
-        pick(tools[(at + 1) % tools.length].key, false);
-      }, CYCLE_MS);
-    }
-    reduced.addEventListener('change', () => { if (reduced.matches) stopCycle(); });
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.4 }).observe(layout);
-    // Focusing a name here, or pointing at a layer in the hero, shows that tool. Pointing at this
-    // mark goes through aim() above instead.
+    // Focusing a name here, or focusing or tapping a layer in the hero, shows that tool. Pointing at
+    // this mark goes through aim() above instead, and passing over the hero leaves the card alone.
     document.addEventListener('stack:active', ({ detail }) => {
-      if (!detail.tool || !byKey(detail.tool)) return;
-      if (detail.link === document.activeElement) pick(detail.tool, true);
-      else if (!mark.contains(detail.link)) ifPointerMoved(() => pick(detail.tool, true));
+      if (byKey(detail.tool) && detail.link === document.activeElement) pick(detail.tool);
     });
-    pick(tools[0].key, false);
+    pick(tools[0].key); // SQLBuild, until someone picks another
   }
 
   document.addEventListener('DOMContentLoaded', () => {

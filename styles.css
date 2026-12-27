@@ -181,6 +181,8 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .snippet { position: relative; display: flex; flex: 1; margin: 0 -24px; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: inherit; text-decoration: none; }
 .snippet:hover { text-decoration: none; }
 .snippet:focus-visible { outline-offset: -3px; }
+.snippet picture { flex: 1; min-width: 0; }
+.snippet img { width: 100%; height: auto; }
 .snippet .terminal { flex: 1; transition: background-color .15s ease; }
 .snippet:hover .terminal { background: var(--code-hover); }
 .snippet-hint { position: absolute; right: 16px; bottom: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--background); color: var(--blue); font-size: 12.5px; opacity: 0; transition: opacity .15s ease; }
