@@ -507,11 +507,22 @@ test('the releases chart counts every release since the first, a week to a bar',
   await expect(page.locator('.release-bars')).toHaveAttribute('aria-label', 'Releases per week across the tools above, 7 December 2026 to 27 December 2026.');
   await expect(axis).toHaveText(['Dec']);
 
+  // Each month is labelled where it starts: 1 June is 26.5 days into these 35 weeks.
+  const first = '2026-05-05T22:09:15Z';
+  await draw([first], '2027-01-05T12:00:00Z');
+  await expect(axis).toHaveText(['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+  expect(await axis.nth(1).evaluate((label) => label.style.left)).toBe('10.8%');
+
   // Years on, the labels thin out rather than run into each other or off the page.
-  for (const now of ['2026-12-27', '2027-01-05', '2027-06-20', '2028-02-10']) {
-    await draw(['2026-05-05T22:09:15Z', `${now}T00:00:00Z`], `${now}T12:00:00Z`);
-    const boxes = await axis.evaluateAll((labels) => labels.map((label) => [label.getBoundingClientRect().left, label.getBoundingClientRect().right]));
-    boxes.forEach(([left], index) => { if (index) expect(left, now).toBeGreaterThan(boxes[index - 1][1]); });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), now).toBe(true);
+  await draw([first], '2028-02-10T12:00:00Z');
+  await expect(axis).toHaveText(['May', 'Jul', 'Oct', '2027', 'Apr', 'Jul', 'Oct', '2028']);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const now of ['2026-12-27', '2027-04-10', '2027-06-20', '2028-02-10', '2028-08-01', '2029-06-20']) {
+      await draw([first], `${now}T12:00:00Z`);
+      const boxes = await axis.evaluateAll((labels) => labels.map((label) => [label.getBoundingClientRect().left, label.getBoundingClientRect().right]));
+      boxes.forEach(([left], index) => { if (index) expect(left, `${now} at ${width}`).toBeGreaterThan(boxes[index - 1][1]); });
+      expect(boxes.at(-1)[1], `${now} at ${width}`).toBeLessThan(width);
+    }
   }
 });
