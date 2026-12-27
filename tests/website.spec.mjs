@@ -492,17 +492,23 @@ test('a tool name beside the mark shows its card when pointed at and opens its s
   await context.close();
 });
 
-const drawnHistory = (history, now) => drawHistory(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { releases: 0, imported: 0, ...history }, Date.parse(now));
+// Opens the page with its chart drawn from this history. It is a real page load, because Chromium 156 sends no
+// pointerleave in a page put in place with setContent.
+async function openHistory(page, history, now) {
+  const body = drawHistory(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { releases: 0, imported: 0, ...history }, Date.parse(now));
+  await page.unrouteAll();
+  await page.route((url) => url.pathname === '/', (route) => route.fulfill({ contentType: 'text/html', body }));
+  await page.goto('/');
+}
 
 test('the history chart has a bar for each whole day, and one for each week on phones', async ({ browser }) => {
   // 1 to 9 December: 2 commits on the 1st, 1 on the 2nd, 4 on the 9th. The 10th isn't over.
   const commits = ['2026-12-01T23:59:59Z', '2026-12-10T00:00:00Z', '2026-12-02T01:30:00+01:00', '2026-12-01T00:00:00Z', ...Array(4).fill('2026-12-09T23:59:59Z')].map((time) => Date.parse(time));
-  const html = drawnHistory({ commits, releases: 1234 }, '2026-12-10T18:00:00Z');
+  const history = [{ commits, releases: 1234 }, '2026-12-10T18:00:00Z'];
   const heights = (page, name) => page.locator(`#history-${name}`).evaluate((path) => [...path.getAttribute('d').matchAll(/M([\d.]+) 100v-([\d.]+)/g)].map(([, x, height]) => [Math.floor(x), Number(height)]));
 
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await desktop.goto('/');
-  await desktop.setContent(html);
+  await openHistory(desktop, ...history);
   await expect(desktop.locator('#history-title')).toHaveText('7 commits and 1,234 releases since December 2026');
   await expect(desktop.locator('.history-weeks')).toBeHidden();
   expect(await heights(desktop, 'days')).toEqual([[0, 50], [1, 25], [8, 100]]);
@@ -524,8 +530,7 @@ test('the history chart has a bar for each whole day, and one for each week on p
   // Weeks end on the last day: 1 and 2 December, then the 3rd to the 9th.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const phone = await context.newPage();
-  await phone.goto('/');
-  await phone.setContent(html);
+  await openHistory(phone, ...history);
   await expect(phone.locator('.history-days')).toBeHidden();
   expect(await heights(phone, 'weeks')).toEqual([[0, 75], [2, 100]]);
   const weeks = phone.locator('.history-plot');
@@ -542,9 +547,8 @@ test('the history chart has a bar for each whole day, and one for each week on p
 });
 
 test('the history chart stays readable as it grows', async ({ page }) => {
-  await page.goto('/');
   for (const now of ['2026-12-27', '2027-04-10', '2027-12-20', '2029-06-20']) {
-    await page.setContent(drawnHistory({ commits: [Date.parse('2026-05-03T12:00:00Z')] }, `${now}T12:00:00Z`));
+    await openHistory(page, { commits: [Date.parse('2026-05-03T12:00:00Z')] }, `${now}T12:00:00Z`);
     for (const width of [1440, 901, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const problems = await page.evaluate(() => {
