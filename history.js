@@ -23,7 +23,7 @@
     cursor.style.width = `${((to - from) / counts.length) * 100}%`;
     figure.classList.add('is-pointed');
     const half = readout.offsetWidth / 2;
-    readout.style.left = `${Math.min(box.width - half, Math.max(half, ((from + to) / 2 / counts.length) * box.width))}px`;
+    readout.style.left = `clamp(${half}px, ${((from + to) / 2 / counts.length) * 100}%, calc(100% - ${half}px))`;
   }
   plot.addEventListener('pointermove', point);
   plot.addEventListener('pointerdown', point);

@@ -517,6 +517,8 @@ test('the history chart has a bar for each whole day, and one for each week on p
   }
   await desktop.mouse.move(0, 0);
   await expect(readout).toHaveCSS('opacity', '0');
+  await desktop.setViewportSize({ width: 600, height: 900 }); // what was pointed at last doesn't stay behind, off the page
+  expect(await desktop.evaluate(() => document.documentElement.scrollWidth)).toBe(600);
   await desktop.close();
 
   // Weeks end on the last day: 1 and 2 December, then the 3rd to the 9th.

@@ -307,7 +307,7 @@ html:not(.js) .snippet:has(.ui-window) { display: none; }
   .history-months { margin-top: 8px; }
   .history-marks { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 24px; margin-top: 14px; font-size: 14px; line-height: 24px; pointer-events: auto; }
   .history-marks li, .history-marks li.is-flipped { position: static; display: flex; }
-  .history-marks li::before, .history-marks li.is-flipped::before { top: calc(190px * 100 / 136 + 1px); right: auto; left: var(--x); height: 12px; border-left-width: 2px; opacity: 1; }
+  .history-marks li::before, .history-marks li.is-flipped::before { top: calc(190px * 100 / 136 + 1px); right: auto; left: var(--x); height: 12px; border-left-width: 2px; opacity: 1; pointer-events: none; }
   .history-marks a { padding: 0; }
   .history-marks .is-first b { font-size: 14px; }
   .history-marks time { position: static; flex: none; width: 5em; height: auto; clip-path: none; color: var(--muted); font-family: var(--mono); font-size: 12px; }
