@@ -25,6 +25,10 @@ same HTML windows as the heroes of their sites: `ui/` holds each one's script an
 SQLLoad, SQLClean and Fensu type one of their front page's terminal panels, copied into `index.html`.
 `tools.js` starts, pauses and restarts all six. Copy changes across by hand when a product's hero changes.
 
+The releases chart counts every GitHub release of the tools on the page, one bar a week since the first.
+`.github/workflows/releases.yml` redraws it every day and commits the result to `main`, which deploys
+the site. To redraw it by hand, run `node scripts/update-releases.mjs`.
+
 The theme defaults to the system preference. The accessible header toggle saves an explicit
 light/dark preference in the browser. Without JavaScript, the page remains usable in light mode.
 

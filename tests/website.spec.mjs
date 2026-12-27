@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { drawReleases } from '../scripts/update-releases.mjs';
 
 // A point on screen where this hero layer is the one on top. Each layer's link covers its whole
 // stack and takes the pointer only over the shapes it draws, so the link's centre may be another layer.
@@ -488,4 +490,28 @@ test('a tool name beside the mark shows its card when pointed at and opens its s
   await name.locator('.label').click();
   await page.waitForURL('https://sqltide.io/');
   await context.close();
+});
+
+test('the releases chart counts every release since the first, a week to a bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const draw = (dates, now) => page.setContent(drawReleases(source, dates.map((date) => Date.parse(date)), Date.parse(now)));
+  const heights = () => page.locator('.release-bars span').evaluateAll((bars) => bars.map((bar) => bar.style.height));
+  const axis = page.locator('.release-axis span');
+
+  // Three weeks back from 27 December at noon: from the 6th, the 13th and the 20th, each at noon.
+  await draw(['2026-12-20T12:00:01Z', '2026-12-27T11:00:00Z', '2026-12-20T11:59:59Z', '2026-12-07T00:00:00Z', '2026-12-26T00:00:00Z', '2026-12-08T00:00:00Z', '2026-12-09T00:00:00Z', '2026-12-10T00:00:00Z'], '2026-12-27T12:00:00Z');
+  await expect(page.locator('#releases-title')).toHaveText('8 releases since December 2026');
+  expect(await heights()).toEqual(['100%', '25%', '75%']);
+  await expect(page.locator('.release-bars')).toHaveAttribute('aria-label', 'Releases per week across the tools above, 7 December 2026 to 27 December 2026.');
+  await expect(axis).toHaveText(['Dec']);
+
+  // Years on, the labels thin out rather than run into each other or off the page.
+  for (const now of ['2026-12-27', '2027-01-05', '2027-06-20', '2028-02-10']) {
+    await draw(['2026-05-05T22:09:15Z', `${now}T00:00:00Z`], `${now}T12:00:00Z`);
+    const boxes = await axis.evaluateAll((labels) => labels.map((label) => [label.getBoundingClientRect().left, label.getBoundingClientRect().right]));
+    boxes.forEach(([left], index) => { if (index) expect(left, now).toBeGreaterThan(boxes[index - 1][1]); });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), now).toBe(true);
+  }
 });
