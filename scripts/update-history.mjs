@@ -15,8 +15,8 @@ import { promisify } from 'node:util';
 const REPOSITORIES = ['.github', 'dagnet', 'docs-redirect', 'fensu', 'fensu-docs', 'sqlbabel', 'sqlbabel-evidence', 'sqlbuild', 'sqlclean', 'sqlload', 'sqlmetric', 'sqlstack', 'sqltide', 'streambuild-docs'];
 // SQLBuild's earlier history was imported on its first morning, as commits timed a minute apart.
 const IMPORTED = { repository: 'sqlbuild', before: Date.parse('2026-05-03T12:00:00Z') };
-// A tool's first release has no `what`. Each links to the release or pull request that shows it. One that
-// covers two pull requests has an `and` with its own link, and a `title` to say more when pointed at.
+// A tool's first release has no `what`. Each links to the release or pull request that shows it. A `title`
+// says more when it is pointed at.
 const MILESTONES = [
   { date: '2026-05-05', tool: 'SQLBuild', link: 'releases/tag/v0.2.0' },
   { date: '2026-07-19', tool: 'Fensu', link: 'releases/tag/v0.2.0' },
@@ -25,7 +25,7 @@ const MILESTONES = [
   { date: '2026-10-16', tool: 'SQLBuild', what: 'moves to Rust', link: 'pull/1116' },
   { date: '2026-10-31', tool: 'SQLClean', link: 'releases/tag/v0.1.0' },
   { date: '2026-11-03', tool: 'SQLLoad', link: 'releases/tag/v0.1.0' },
-  { date: '2026-11-06', tool: 'SQLBuild', what: 'orchestrator', link: 'pull/1282', and: { what: 'UI', link: 'pull/1329' }, title: 'Orchestrator merged 5 Nov, UI merged 6 Nov' },
+  { date: '2026-11-06', tool: 'SQLBuild', what: 'orchestrator and UI', link: 'pull/1329', title: 'Orchestrator merged 5 Nov, UI merged 6 Nov' },
   { date: '2026-11-10', tool: 'SQLBabel', link: 'releases/tag/v0.3.0' },
   { date: '2026-12-20', tool: 'SQLMetric', link: 'releases/tag/v0.1.0' },
   { date: '2026-12-20', tool: 'DagNet', link: 'releases/tag/v0.0.2' },
@@ -46,9 +46,9 @@ const barsPath = (bars) => bars.filter(([, , height]) => height).map(([x, width,
 // Rows for labels standing over their dates, so that no label or stem runs through another label. An
 // earlier label goes above the ones it would run into; one near the right edge is written to the left.
 function placeLabels(milestones, days) {
-  const boxes = milestones.map(({ day, text, what }) => {
+  const boxes = milestones.map(({ day, tool, what }) => {
     const x = ((day + 0.5) / days) * NARROWEST;
-    const width = text.length * (what ? 6.4 : 7.7) + 12; // a tool's name alone is set larger
+    const width = tool.length * 7.7 + (what ? (what.length + 1) * 6 : 0) + 12; // the tool's name is larger and bold
     const flipped = x + width > NARROWEST + MARGIN;
     return { x, flipped, left: flipped ? x - width : x, right: flipped ? x : x + width, row: 0 };
   });
@@ -91,14 +91,13 @@ export function drawHistory(html, { commits, releases }, now, milestones = MILES
     months.push(`<span style="left:${round(left)}%">${date.getUTCMonth() ? shortMonth(date) : date.getUTCFullYear()}</span>`);
   }
 
-  const marks = milestones.map((mark) => ({ ...mark, day: (Date.parse(mark.date) - start) / DAY, text: [mark.tool, mark.what, mark.and && `and ${mark.and.what}`].filter(Boolean).join(' ') })).filter(({ day }) => day < days);
+  const marks = milestones.map((mark) => ({ ...mark, day: (Date.parse(mark.date) - start) / DAY })).filter(({ day }) => day < days);
   const boxes = placeLabels(marks, days);
   const list = marks.map((mark, index) => {
     const { row, flipped } = boxes[index];
     const tool = mark.tool.toLowerCase();
-    const link = (to, text) => `<a href="https://github.com/sqlstack-io/${tool}/${to}">${text}</a>`;
     const what = mark.what ? ` ${mark.what}` : '<span class="first">, first release</span>';
-    return `<li class="${tool}${mark.what ? '' : ' is-first'}${flipped ? ' is-flipped' : ''}" style="--x:${round(((mark.day + 0.5) / days) * 100)}%;--row:${row}"><time datetime="${mark.date}">${format(Date.parse(mark.date), { day: 'numeric' })} ${shortMonth(Date.parse(mark.date))}</time><span class="mark"${mark.title ? ` title="${mark.title}"` : ''}>${link(mark.link, `<b>${mark.tool}</b>${what}`)}${mark.and ? ` and ${link(mark.and.link, mark.and.what)}` : ''}</span></li>`;
+    return `<li class="${tool}${mark.what ? '' : ' is-first'}${flipped ? ' is-flipped' : ''}" style="--x:${round(((mark.day + 0.5) / days) * 100)}%;--row:${row}"><time datetime="${mark.date}">${format(Date.parse(mark.date), { day: 'numeric' })} ${shortMonth(Date.parse(mark.date))}</time><span class="mark"${mark.title ? ` title="${mark.title}"` : ''}><a href="https://github.com/sqlstack-io/${tool}/${mark.link}"><b>${mark.tool}</b>${what}</a></span></li>`;
   }).join('');
 
   const number = (value) => value.toLocaleString('en-GB');
