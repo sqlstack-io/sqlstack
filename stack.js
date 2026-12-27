@@ -545,15 +545,15 @@
       draw();
     });
 
-    const announce = (link) => {
-      document.dispatchEvent(new CustomEvent('stack:active', { detail: { tool: link?.dataset.layer ?? null, link } }));
+    const announce = (link, hover = false) => {
+      document.dispatchEvent(new CustomEvent('stack:active', { detail: { tool: link?.dataset.layer ?? null, link, hover } }));
     };
     // On a touch screen a tap picks a layer instead of opening its site: the layer lights up and
     // the tool card below switches to it, and the card links to the site. Tapping anywhere else
     // puts the layer out. A mouse click, Enter or a screen reader's activation still opens it.
     let tapped = null;
     for (const layer of layers) {
-      layer.link.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') announce(layer.link); });
+      layer.link.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') announce(layer.link, true); });
       layer.link.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') announce(null); });
       layer.link.addEventListener('pointerdown', (event) => {
         tapped = event.pointerType === 'touch' ? layer.link : null;

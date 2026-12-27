@@ -192,7 +192,17 @@ test('the tool card stays on SQLBuild until another tool in the list is pointed 
   await expect(layer).toHaveClass(/is-active/);
   await page.clock.runFor(1000);
   await expect(shown).toHaveAccessibleName('SQLBuild');
-  const name = page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'SQLClean', exact: true });
+  // So does passing over a layer that still has focus.
+  await layer.focus();
+  await page.mouse.move(5, 5);
+  const list = page.getByRole('navigation', { name: 'All tools' });
+  await list.getByRole('link', { name: 'SQLBuild', exact: true }).locator('.label').hover();
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  await page.mouse.move(...await pointOn(layer));
+  await page.clock.runFor(1000);
+  await expect(shown).toHaveAccessibleName('SQLBuild');
+  const name = list.getByRole('link', { name: 'SQLClean', exact: true });
   await name.locator('.label').hover();
   await page.clock.runFor(1000);
   await expect(shown).toHaveAccessibleName('SQLClean');

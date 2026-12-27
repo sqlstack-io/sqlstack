@@ -111,7 +111,6 @@ img { display: block; object-fit: contain; }
   --warn: #aa6c16;
   --note: #7756b9;
   --kw: #1a56c4;
-  --arg: #0f766e;
 }
 
 :root[data-theme="dark"] {
@@ -126,7 +125,6 @@ img { display: block; object-fit: contain; }
   --warn: #f0c267;
   --note: #a78bfa;
   --kw: #5aa9e6;
-  --arg: #4dd6c4;
 }
 
 /* Hero */
@@ -198,15 +196,10 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .terminal .dim, .terminal .cm { color: var(--faint); }
 .terminal .ok { color: var(--ok); }
 .terminal .bad { color: var(--bad); }
-.terminal .warn, .terminal .prompt { color: var(--warn); }
+.terminal .warn { color: var(--warn); }
 .terminal .note { color: var(--note); }
 .terminal .kw { color: var(--kw); }
-.terminal .arg, .terminal .ty { color: var(--arg); }
-.terminal .fn { color: var(--note); }
-.terminal .str { color: var(--ok); }
 .terminal .num { color: var(--warn); }
-.terminal .strong { font-weight: 500; color: var(--ink); }
-.terminal .ok.strong { color: var(--ok); }
 
 .sqlbuild { --accent: var(--sqlbuild); }
 .sqltide { --accent: var(--sqltide); }

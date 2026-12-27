@@ -140,7 +140,7 @@
     // Focusing a name here, or focusing or tapping a layer in the hero, shows that tool. Pointing at
     // this mark goes through aim() above instead, and passing over the hero leaves the card alone.
     document.addEventListener('stack:active', ({ detail }) => {
-      if (byKey(detail.tool) && detail.link === document.activeElement) pick(detail.tool);
+      if (byKey(detail.tool) && !detail.hover) pick(detail.tool);
     });
     pick(tools[0].key); // SQLBuild, until someone picks another
   }
