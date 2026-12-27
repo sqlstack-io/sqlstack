@@ -3,8 +3,7 @@
 // clicks Rebuild 15, the run builds the nodes that were behind, the stale count drops to zero and
 // the attention panel clears. Labels and colours come from the UI; the numbers are illustrative.
 // Here it fills its tool card. styles.css sets the size it is laid out at (--w by --h) from the
-// card's width, and tools.js loads it once the card shows and plays or pauses it through data-
-// playing.
+// card's width, and tools.js loads it once the card shows, then plays it.
 (function () {
   var root = document.querySelector('[data-ui="sqlbuild"]');
 
@@ -178,32 +177,8 @@
     return [(r.left - w.left + r.width * 0.55) / s, (r.top - w.top + r.height * 0.6) / s];
   }
 
-  reset();
-
-  var wake = null;
-  root.addEventListener('ui:playing', function () {
-    if (wake && 'playing' in root.dataset) {
-      wake();
-      wake = null;
-    }
-  });
-
-  // Every step waits for the window to be playing, so a hidden one stops where it is.
-  function sleep(ms) {
-    return new Promise(function (done) {
-      setTimeout(done, ms);
-    }).then(waitPlaying);
-  }
-  function waitPlaying() {
-    if ('playing' in root.dataset) return Promise.resolve();
-    return new Promise(function (done) {
-      wake = done;
-    });
-  }
-
-  async function loop() {
+  async function play(sleep) {
     for (;;) {
-      await waitPlaying();
       reset();
       await sleep(900);
       var p = at(k.button);
@@ -233,5 +208,5 @@
       await sleep(500);
     }
   }
-  loop();
+  window.SQLStackDemo(root, { reset: reset, play: play });
 })();

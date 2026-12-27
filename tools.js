@@ -136,39 +136,103 @@
         // A card fading out stays visible for a moment; inert keeps Tab from landing in it.
         tool.article.inert = tool.key !== key;
       }
-      playWindows();
+      const demo = demos.find((each) => each.key === key);
+      if (demo?.play) start(demo);
+      playDemos();
     }
 
-    // A product's UI (ui/) loads the first time its card is on screen, and plays only while it is.
+    // Each card plays its product's demo, from the beginning every time its tool is picked, and only
+    // while it is on screen. A product's UI (ui/) loads the first time its card shows, then registers
+    // through SQLStackDemo: `reset` draws the first frame, `play` runs the demo with the sleep it is
+    // given, and `rest` draws the end of a demo that plays once. With reduced motion the demo doesn't
+    // play: it shows `rest`, or the first frame of one that loops.
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const windows = [...grid.querySelectorAll('.ui-window')].map((root) => ({ root, onScreen: false, loaded: false }));
-    function load(view) {
-      view.loaded = true;
+    const demos = [...grid.querySelectorAll('[data-ui]')].map((root) => ({ root, key: root.dataset.ui, onScreen: false, playing: false, loaded: false, run: 0, wake: null }));
+    window.SQLStackDemo = (root, steps) => {
+      const demo = demos.find((each) => each.root === root);
+      Object.assign(demo, steps);
+      start(demo);
+    };
+    function start(demo) {
+      demo.run += 1; // a run already under way stops at its next step
+      demo.wake = null;
+      const { run } = demo;
+      demo.reset();
+      if (reduced.matches) {
+        demo.rest?.();
+        return;
+      }
+      const showing = () => (demo.playing ? Promise.resolve() : new Promise((done) => { demo.wake = done; }));
+      const sleep = (ms) => new Promise((done) => {
+        setTimeout(() => { if (run === demo.run) done(); }, ms);
+      }).then(showing);
+      showing().then(() => demo.play(sleep));
+    }
+    function load(demo) {
+      demo.loaded = true;
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = view.root.dataset.style;
+      style.href = demo.root.dataset.style;
       style.onload = () => {
         const script = document.createElement('script');
-        script.src = view.root.dataset.src;
+        script.src = demo.root.dataset.src;
         document.head.append(script);
       };
       document.head.append(style);
     }
-    function playWindows() {
-      for (const view of windows) {
-        const shown = view.onScreen && view.root.dataset.ui === current && !document.hidden;
-        if (shown && !view.loaded) load(view);
-        view.root.toggleAttribute('data-playing', shown && !reduced.matches);
-        view.root.dispatchEvent(new Event('ui:playing'));
+    function playDemos() {
+      for (const demo of demos) {
+        demo.playing = demo.onScreen && demo.key === current && !document.hidden;
+        if (!demo.playing) continue;
+        if (demo.root.dataset.src && !demo.loaded) load(demo);
+        demo.wake?.();
+        demo.wake = null;
       }
     }
+
+    // A terminal types its commands and prints their output a line at a time, as on the tool's site.
+    // Lines hold their place while hidden, so the card keeps its height.
+    for (const { root } of demos.filter((demo) => !demo.root.dataset.src)) {
+      const lines = [...root.querySelectorAll('.ln:not(.tl)')].map((line) => {
+        const command = line.querySelector('.cmd');
+        return { line, command, text: command?.textContent };
+      });
+      window.SQLStackDemo(root, {
+        reset() {
+          for (const { line } of lines) line.style.visibility = 'hidden';
+        },
+        async play(sleep) {
+          await sleep(500);
+          for (const { line, command, text } of lines) {
+            if (command) command.textContent = '';
+            line.style.visibility = '';
+            for (let typed = 1; typed <= text?.length; typed += 1) {
+              command.textContent = text.slice(0, typed);
+              await sleep(typed < text.length ? 26 : 360);
+            }
+            if (!command) await sleep(line.textContent === '…' ? 380 : 55);
+          }
+        },
+        rest() {
+          for (const { line, command, text } of lines) {
+            line.style.visibility = '';
+            if (command) command.textContent = text;
+          }
+        },
+      });
+    }
+
+    // On screen once it has cleared the bottom quarter, so a demo that plays once isn't over before
+    // someone scrolling down reaches it.
     const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) windows.find((view) => view.root === entry.target).onScreen = entry.isIntersecting;
-      playWindows();
+      for (const entry of entries) demos.find((demo) => demo.root === entry.target).onScreen = entry.isIntersecting;
+      playDemos();
+    }, { rootMargin: '0px 0px -25% 0px' });
+    for (const { root } of demos) observer.observe(root);
+    document.addEventListener('visibilitychange', playDemos);
+    reduced.addEventListener('change', () => {
+      for (const demo of demos) if (demo.play) start(demo);
     });
-    for (const view of windows) observer.observe(view.root);
-    document.addEventListener('visibilitychange', playWindows);
-    reduced.addEventListener('change', playWindows);
 
     // Focusing a name here, or focusing or tapping a layer in the hero, shows that tool. Pointing at
     // this mark goes through aim() above instead, and passing over the hero leaves the card alone.

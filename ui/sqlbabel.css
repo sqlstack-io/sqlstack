@@ -1,0 +1,527 @@
+/* The SQLBabel playground refusing one query and translating another (sqlbabel.js), from sqlbabel.io's
+   styles.css. Colours the playground shares with this page come from the page's tokens. */
+/* Clicks and hovers go to the card's link. */
+.sbl-scale { pointer-events: none; }
+.sbl-scale {
+  width: 760px;
+  transform-origin: top left;
+}
+
+.sbl-win {
+  --muted-foreground: #626a76; --inner-line: rgba(28, 32, 38, 0.08);
+  --syn-keyword: #a626a4; --syn-string: #0a7a3f; --syn-number: #9a6700; --syn-function: #7c3aed;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 484px;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--ink);
+  font: 11px/1.35 Inter, sans-serif;
+}
+
+:root[data-theme='dark'] .sbl-win {
+  --muted-foreground: #9ba1ac; --inner-line: rgba(176, 184, 198, 0.1);
+  --syn-keyword: #d670d6; --syn-string: #79c98a; --syn-number: #e3b341; --syn-function: #c79bf0;
+}
+
+.sbl-chrome {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--inner-line);
+  color: var(--faint);
+  font: 10px var(--mono);
+}
+
+.sbl-chrome i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--inner-line);
+}
+
+.sbl-chrome span {
+  margin-left: 8px;
+}
+
+/* The stage rail, as on the playground. */
+.sbl-rail {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--inner-line);
+  list-style: none;
+}
+
+.sbl-rail li {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sbl-rail li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 9px;
+  left: 20px;
+  width: calc(100% + 8px - 20px);
+  height: 2px;
+  background: var(--inner-line);
+  transition: background 0.3s;
+}
+
+.sbl-rail li[data-state='pass']:not(:last-child)::after {
+  background: color-mix(in srgb, var(--ok) 45%, transparent);
+}
+
+.sbl-rail li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--inner-line);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--faint);
+  font: 700 10px Inter, sans-serif;
+  transition: border-color 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+.sbl-rail li > div {
+  min-width: 0;
+  padding-right: 6px;
+  background: var(--background);
+}
+
+.sbl-rail b {
+  display: block;
+  padding-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sbl-rail small {
+  display: block;
+  min-height: 13px;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbl-rail [data-state='pass'] > span {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.sbl-rail [data-state='no'] > span {
+  border-color: var(--warn);
+  color: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+.sbl-rail [data-state='no'] small {
+  color: var(--warn);
+}
+
+.sbl-rail [data-state='skip'] b,
+.sbl-rail [data-state='skip'] small,
+.sbl-rail [data-state='wait'] b {
+  color: var(--faint);
+}
+
+/* The Snowflake SQL beside its translation. */
+.sbl-split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.sbl-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sbl-pane + .sbl-pane {
+  border-left: 1px solid var(--inner-line);
+}
+
+.sbl-tabs,
+.sbl-phead {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 28px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--inner-line);
+  font: 10px var(--mono);
+}
+
+.sbl-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-right: 1px solid var(--inner-line);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.sbl-file i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.sbl-file i.ok {
+  background: var(--ok);
+}
+
+.sbl-file i.warn {
+  background: var(--warn);
+}
+
+.sbl-file i.bad {
+  background: var(--bad);
+}
+
+.sbl-file.is-on {
+  background: var(--code-bg);
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+}
+
+.sbl-file.is-pressed {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.sbl-phead {
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.sbl-phead b {
+  font-weight: 500;
+}
+
+.sbl-phead span {
+  color: var(--muted-foreground);
+  font: 10px Inter, sans-serif;
+}
+
+.sbl-code {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.sbl-gut {
+  flex: none;
+  width: 30px;
+  padding: 10px 8px 0 0;
+  color: var(--faint);
+  font: 10px/1.6 var(--mono);
+  text-align: right;
+}
+
+.sbl-gut span {
+  display: block;
+}
+
+.sbl-code pre {
+  margin: 0;
+  padding: 10px 10px 0 4px;
+  color: var(--code-fg);
+  font: 10px/1.6 var(--mono);
+  white-space: pre;
+}
+
+.sbl-code b {
+  color: var(--syn-keyword);
+  font-weight: 400;
+}
+
+.sbl-code .s {
+  color: var(--syn-string);
+  font-style: normal;
+}
+
+.sbl-code em {
+  color: var(--syn-number);
+  font-style: normal;
+}
+
+.sbl-code u {
+  color: var(--syn-function);
+  text-decoration: none;
+}
+
+.sbl-editor mark {
+  background: none;
+  color: inherit;
+}
+
+.sbl-editor .is-marked mark {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  text-decoration: underline wavy var(--warn);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+.sbl-out {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--code-bg);
+}
+
+.sbl-none {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.sbl-none b {
+  color: var(--warn);
+  font-size: 12.5px;
+}
+
+/* Output fades out when a new file opens and back in when its stage finishes. */
+.sbl-out,
+.sbl-pbody {
+  transition: opacity 0.3s ease;
+}
+
+.sbl-out.is-clear,
+.sbl-pbody.is-clear {
+  opacity: 0;
+}
+
+/* Results and Problems. */
+.sbl-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 136px;
+  border-top: 1px solid var(--inner-line);
+}
+
+.sbl-ptabs {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 26px;
+  border-bottom: 1px solid var(--inner-line);
+  font-size: 10.5px;
+}
+
+.sbl-ptabs span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-right: 1px solid var(--inner-line);
+  color: var(--muted-foreground);
+}
+
+.sbl-ptabs span.is-on {
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+}
+
+.sbl-ptabs em {
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--warn);
+  color: var(--background);
+  font: 600 9px Inter, sans-serif;
+}
+
+.sbl-ptabs em[hidden] {
+  display: none;
+}
+
+.sbl-ptabs small {
+  align-self: center;
+  margin-left: auto;
+  padding: 0 12px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+
+.sbl-pbody {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sbl-diag {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--code-fg);
+  font: 9.5px/1.6 var(--mono);
+  white-space: pre;
+}
+
+.sbl-diag b {
+  font-weight: 400;
+}
+
+.sbl-diag .warn {
+  color: var(--warn);
+}
+
+.sbl-diag .bad {
+  color: var(--bad);
+}
+
+.sbl-diag i {
+  color: var(--faint);
+  font-style: normal;
+}
+
+.sbl-rows {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  font: 10px var(--mono);
+}
+
+.sbl-rows span {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--inner-line);
+}
+
+.sbl-rows span:nth-child(-n + 3) {
+  color: var(--muted-foreground);
+}
+
+/* The status bar, in the colour of the result. */
+.sbl-status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: 24px;
+  padding: 0 12px;
+  border-top: 1px solid var(--inner-line);
+  background: var(--panel);
+  color: var(--muted-foreground);
+  font: 9.5px var(--mono);
+  transition: background 0.3s;
+}
+
+.sbl-status span:first-child {
+  font-weight: 600;
+}
+
+.sbl-status.ok {
+  background: color-mix(in srgb, var(--ok) 13%, var(--background));
+}
+
+.sbl-status.ok span:first-child {
+  color: var(--ok);
+}
+
+.sbl-status.warn {
+  background: color-mix(in srgb, var(--warn) 13%, var(--background));
+}
+
+.sbl-status.warn span:first-child {
+  color: var(--warn);
+}
+
+.sbl-status em {
+  margin-left: auto;
+  font-style: normal;
+}
+
+.sbl-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+  pointer-events: none;
+}
+
+/* The compact window for phones: the rail in two rows and the panes stacked. */
+.sbl-win.is-compact .sbl-rail {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 10px;
+}
+
+.sbl-win.is-compact .sbl-rail li::after,
+.sbl-win.is-compact .sbl-ptabs small,
+.sbl-win.is-compact .sbl-route {
+  display: none;
+}
+
+.sbl-win.is-compact .sbl-split {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.sbl-win.is-compact .sbl-pane + .sbl-pane {
+  border-left: 0;
+  border-top: 1px solid var(--inner-line);
+}
+
+.sbl-win.is-compact .sbl-panel {
+  height: 150px;
+}
+
+.sbl-win.is-compact .sbl-diag {
+  white-space: pre-wrap;
+}
+
+/* Phones narrower than the site's 420px window: long lines wrap, so the line numbers go. */
+@container (max-width: 419px) {
+  .sbl-gut { display: none; }
+  .sbl-win.is-compact .sbl-panel { height: 186px; }
+  .sbl-code pre { padding-left: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sbl-file { min-width: 0; overflow: hidden; }
+  .sbl-file i { flex: none; }
+}
+@container (max-width: 340px) {
+  .sbl-win.is-compact .sbl-rail { column-gap: 4px; padding-inline: 8px; }
+  .sbl-rail li { gap: 5px; }
+  .sbl-rail li > div { padding-right: 0; }
+  .sbl-rail b { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sbl-cursor { display: none; }
+  .sbl-win *, .sbl-win *::after { transition: none !important; }
+}

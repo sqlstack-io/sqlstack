@@ -628,5 +628,6 @@ b.sqb-stale {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  .sqb-cursor { display: none; }
   .sqb-win *, .sqb-win *::before { animation: none !important; transition: none !important; }
 }

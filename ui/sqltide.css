@@ -17,7 +17,7 @@
   --u-primary: #2e90ff; --u-on: rgba(46, 144, 255, 0.13); --u-ok: #4dd6c4; --u-warn: #f0c267; --u-edge: rgba(150, 155, 170, 0.4);
 }
 .sqt-win svg { width: 13px; height: 13px; flex: none; }
-.sqt-win code, .sqt-mono, .sqt-top b, .sqt-lrow, .sqt-brow, .sqt-facts b, .sqt-node em, .sqt-tag, .sqt-cap, .sqt-navhead, .sqt-proj small, .sqt-gtabs { font-family: 'IBM Plex Mono', monospace; }
+.sqt-win code, .sqt-top b, .sqt-lrow, .sqt-brow, .sqt-facts b, .sqt-node em, .sqt-tag, .sqt-cap, .sqt-navhead, .sqt-proj small, .sqt-gtabs { font-family: 'IBM Plex Mono', monospace; }
 .sqt-chrome { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-bottom: 1px solid var(--u-line); background: var(--u-side); color: var(--u-faint); font: 10px 'IBM Plex Mono', monospace; }
 .sqt-chrome i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-line); }
 .sqt-chrome span { margin-left: 8px; }
@@ -125,5 +125,6 @@
 .sqt-win.is-compact .sqt-crumb > * { flex: none; }
 .sqt-win.is-compact .sqt-crumb > :last-child { flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) {
+  .sqt-cursor { display: none; }
   .sqt-win *, .sqt-win *::before { animation: none !important; transition: none !important; }
 }

@@ -3,8 +3,7 @@
 // staged deployment and the stable views switch to it one at a time, then it opens the previous
 // deployment from the list and rolls back to it. Labels and colours come from the UI; the IDs and
 // row counts are illustrative. Here it fills its tool card. styles.css sets the size it is laid out
-// at (--w by --h) from the card's width, and tools.js loads it once the card shows and plays or
-// pauses it through data-playing.
+// at (--w by --h) from the card's width, and tools.js loads it once the card shows, then plays it.
 (function () {
   var root = document.querySelector('[data-ui="sqltide"]');
 
@@ -182,6 +181,9 @@
   function reset() {
     page('staged', NEW, OLD);
     win.classList.remove('is-promoted');
+    root.querySelectorAll('.is-pressed').forEach(function (el) {
+      el.classList.remove('is-pressed');
+    });
     move(W + 40, H - 60, 0);
   }
 
@@ -197,30 +199,7 @@
     return [(r.left - w.left + r.width * (fx || 0.55)) / s, (r.top - w.top + r.height * 0.6) / s];
   }
 
-  reset();
-
-  var wake = null;
-  root.addEventListener('ui:playing', function () {
-    if (wake && 'playing' in root.dataset) {
-      wake();
-      wake = null;
-    }
-  });
-
-  // Every step waits for the window to be playing, so a hidden one stops where it is.
-  function sleep(ms) {
-    return new Promise(function (done) {
-      setTimeout(done, ms);
-    }).then(waitPlaying);
-  }
-  function waitPlaying() {
-    if ('playing' in root.dataset) return Promise.resolve();
-    return new Promise(function (done) {
-      wake = done;
-    });
-  }
-
-  async function click(el, ms, fx) {
+  async function click(sleep, el, ms, fx) {
     var p = at(el, fx);
     move(p[0], p[1], ms);
     await sleep(ms + 120);
@@ -231,7 +210,7 @@
   }
 
   // Switch the views one at a time, as the CLI and UI do.
-  async function switchViews(id) {
+  async function switchViews(sleep, id) {
     for (var i = 0; i < MODELS.length; i += 1) {
       await sleep(i ? 650 : 500);
       bind(i, id, null);
@@ -239,42 +218,41 @@
     await sleep(350);
   }
 
-  async function loop() {
+  async function play(sleep) {
     for (;;) {
-      await waitPlaying();
       reset();
       await sleep(1000);
 
       // Promote the staged deployment.
-      var p = await click(k.button, 1300);
+      var p = await click(sleep, k.button, 1300);
       win.dataset.phase = 'busy';
       k.button.textContent = 'promoting…';
       move(p[0] - 40, p[1] + 90, 1400);
-      await switchViews(NEW);
+      await switchViews(sleep, NEW);
       live(NEW);
       win.classList.add('is-promoted');
       await sleep(2400);
 
       // Back to the list, where the previous deployment waits as a rollback target.
-      await click(k.back, 1100, 0.4);
+      await click(sleep, k.back, 1100, 0.4);
       win.dataset.scene = 'list';
       k.heading.textContent = 'Deployments';
       await sleep(1300);
-      await click(oldLink, 1000, 0.4);
+      await click(sleep, oldLink, 1000, 0.4);
       page('old', OLD, NEW);
       await sleep(900);
 
       // Roll back to it.
-      p = await click(k.button, 1100);
+      p = await click(sleep, k.button, 1100);
       win.dataset.phase = 'busy';
       k.button.textContent = 'rolling back…';
       move(p[0] - 40, p[1] + 90, 1400);
-      await switchViews(OLD);
+      await switchViews(sleep, OLD);
       live(OLD);
       await sleep(3200);
       win.dataset.phase = 'fade';
       await sleep(500);
     }
   }
-  loop();
+  window.SQLStackDemo(root, { reset: reset, play: play });
 })();
