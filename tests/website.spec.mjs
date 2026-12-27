@@ -555,14 +555,14 @@ test('the history chart stays readable as it grows', async ({ page }) => {
         const box = (element) => element.getBoundingClientRect();
         const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
         const found = [];
-        const labels = [...document.querySelectorAll('.history-marks a')].concat(...document.querySelectorAll('.history-months span'));
+        const labels = [...document.querySelectorAll('.history-marks .mark')].concat(...document.querySelectorAll('.history-months span'));
         labels.forEach((label, index) => {
           if (box(label).left < 0 || box(label).right > innerWidth) found.push(`${label.textContent} is cut off`);
           for (const other of labels.slice(index + 1)) if (overlap(box(label), box(other))) found.push(`${label.textContent} touches ${other.textContent}`);
         });
         if (innerWidth > 900) for (const mark of document.querySelectorAll('.history-marks li')) {
           const x = mark.classList.contains('is-flipped') ? box(mark).right : box(mark).left;
-          for (const label of document.querySelectorAll('.history-marks a')) {
+          for (const label of document.querySelectorAll('.history-marks .mark')) {
             const { left, right, top } = box(label);
             if (x > left + 1 && x < right - 1 && top > box(mark).top + 1) found.push(`the stem of ${mark.textContent} crosses ${label.textContent}`);
           }
