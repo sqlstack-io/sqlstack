@@ -238,21 +238,46 @@ test('the SQLBuild, SQLTide and SQLBabel UIs draw at a readable size in the page
   }
 });
 
-test('a UI loads once its card is on screen, and plays only while it is', async ({ page }) => {
-  const loaded = [];
-  page.on('request', (request) => {
-    const path = new URL(request.url()).pathname;
-    if (/^\/ui\/.*\.js$/.test(path)) loaded.push(path);
+test('the part of a demo that is on screen is never empty, before it plays or while it waits', async ({ page }) => {
+  // The words in the demo's panel that are inside the window. A terminal's first frame is its prompt.
+  const shown = (key) => page.locator(`article.${key} [data-ui]`).evaluate((demo) => {
+    const prompt = demo.querySelector('.cmd');
+    const elements = [...demo.querySelectorAll('*')].filter((element) => {
+      const box = element.getBoundingClientRect();
+      const words = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+      return (words || element === prompt) && !element.closest('.demo-bar') && box.height > 0 && box.top < innerHeight && box.bottom > 0
+        && getComputedStyle(element).visibility === 'visible';
+    });
+    return elements.length;
   });
+  for (const [width, height] of [[1990, 1300], [2560, 1300], [1440, 900], [1280, 1600], [768, 1366], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const top = await page.locator('article.sqlbuild [data-ui]').evaluate((demo) => demo.getBoundingClientRect().top);
+    if (width === 1990) expect(top).toBeLessThan(height - 200); // the window this went wrong in
+    if (top < height - 60) expect(await shown('sqlbuild'), `at load, ${width}x${height}`).toBeGreaterThan(0);
+    for (const key of ['sqltide', 'sqlload', 'sqlclean', 'fensu', 'sqlbabel', 'sqlbuild']) {
+      // Pick it, with only its top edge showing.
+      await page.evaluate((tool) => {
+        document.querySelector(`.tool-mark a[data-layer="${tool}"]`).focus({ preventScroll: true });
+        scrollBy(0, document.querySelector(`article.${tool} [data-ui]`).getBoundingClientRect().top - innerHeight + 80);
+      }, key);
+      expect(await shown(key), `${key}, ${width}x${height}`).toBeGreaterThan(0);
+      // The drawn pointer starts outside the window it is about to move into.
+      const inside = await page.locator(`article.${key} svg[class$="-cursor"]`).evaluateAll((cursors) => cursors.filter((cursor) => cursor.getBoundingClientRect().left < cursor.parentElement.getBoundingClientRect().right).length);
+      expect(inside, `${key} pointer, ${width}x${height}`).toBe(0);
+    }
+  }
+});
+
+test('a UI plays only while its card is on screen', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 640 });
   await page.goto('/');
-  await page.waitForTimeout(500);
-  expect(loaded).toEqual([]);
-  await page.locator('#tools').scrollIntoViewIfNeeded();
-  await page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded();
   const build = page.locator('.sqb-win');
+  await page.waitForTimeout(3500);
+  await expect(build).toHaveAttribute('data-phase', 'idle');
+  await page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded();
   await expect(build).toHaveAttribute('data-phase', 'running', { timeout: 10_000 });
-  expect(loaded).toEqual(['/ui/sqlbuild.js']);
 
   // Off screen or in a hidden tab it stops where it is, then goes on from there.
   const built = async () => Number((await build.textContent()).match(/(\d+) of 15 built/)?.[1] ?? 0);
@@ -360,8 +385,8 @@ test('a demo picked again while it was still playing starts over cleanly, and re
     }
     return seen;
   });
-  expect(samples[0]).toMatch(/^0+$/);
-  expect(samples.at(-1)).toMatch(/^1/);
+  expect(samples[0]).toMatch(/^10+$/); // only the prompt
+  expect(samples.at(-1)).toMatch(/^11/);
   // Only ever from the top down: the run that was cut short would show its next lines out of turn.
   for (const lines of samples) expect(lines).toMatch(/^1*0*$/);
 

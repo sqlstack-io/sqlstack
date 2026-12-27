@@ -142,12 +142,12 @@
     }
 
     // Each card plays its product's demo, from the beginning every time its tool is picked, and only
-    // while it is on screen. A product's UI (ui/) loads the first time its card shows, then registers
-    // through SQLStackDemo: `reset` draws the first frame, `play` runs the demo with the sleep it is
+    // while it is on screen. A product's UI (ui/) registers through SQLStackDemo as the page loads, so
+    // its card is never empty: `reset` draws the first frame, `play` runs the demo with the sleep it is
     // given, and `rest` draws the end of a demo that plays once. With reduced motion the demo doesn't
     // play: it shows `rest`, or the first frame of one that loops.
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const demos = [...grid.querySelectorAll('[data-ui]')].map((root) => ({ root, key: root.dataset.ui, onScreen: false, playing: false, loaded: false, run: 0, wake: null }));
+    const demos = [...grid.querySelectorAll('[data-ui]')].map((root) => ({ root, key: root.dataset.ui, onScreen: false, playing: false, run: 0, wake: null }));
     window.SQLStackDemo = (root, steps) => {
       const demo = demos.find((each) => each.root === root);
       Object.assign(demo, steps);
@@ -168,31 +168,18 @@
       }).then(showing);
       showing().then(() => demo.play(sleep));
     }
-    function load(demo) {
-      demo.loaded = true;
-      const style = document.createElement('link');
-      style.rel = 'stylesheet';
-      style.href = demo.root.dataset.style;
-      style.onload = () => {
-        const script = document.createElement('script');
-        script.src = demo.root.dataset.src;
-        document.head.append(script);
-      };
-      document.head.append(style);
-    }
     function playDemos() {
       for (const demo of demos) {
         demo.playing = demo.onScreen && demo.key === current && !document.hidden;
         if (!demo.playing) continue;
-        if (demo.root.dataset.src && !demo.loaded) load(demo);
         demo.wake?.();
         demo.wake = null;
       }
     }
 
     // A terminal types its commands and prints their output a line at a time, as on the tool's site.
-    // Lines hold their place while hidden, so the card keeps its height.
-    for (const { root } of demos.filter((demo) => !demo.root.dataset.src)) {
+    // Lines hold their place while hidden, so the card keeps its height. The first frame is the prompt.
+    for (const { root } of demos.filter((demo) => demo.root.matches('.demo'))) {
       const lines = [...root.querySelectorAll('.ln:not(.tl)')].map((line) => {
         const command = line.querySelector('.cmd');
         return { line, command, text: command?.textContent };
@@ -200,6 +187,8 @@
       window.SQLStackDemo(root, {
         reset() {
           for (const { line } of lines) line.style.visibility = 'hidden';
+          lines[0].line.style.visibility = '';
+          lines[0].command.textContent = '';
         },
         async play(sleep) {
           await sleep(500);
@@ -222,12 +211,12 @@
       });
     }
 
-    // On screen once it has cleared the bottom quarter, so a demo that plays once isn't over before
-    // someone scrolling down reaches it.
+    // Plays once more than its top edge shows, so a demo that plays once isn't over before someone
+    // scrolling down reaches it. Until then its first frame shows.
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) demos.find((demo) => demo.root === entry.target).onScreen = entry.isIntersecting;
       playDemos();
-    }, { rootMargin: '0px 0px -25% 0px' });
+    }, { rootMargin: '0px 0px -120px 0px' });
     for (const { root } of demos) observer.observe(root);
     document.addEventListener('visibilitychange', playDemos);
     reduced.addEventListener('change', () => {
@@ -242,7 +231,6 @@
     pick(tools[0].key); // SQLBuild, until someone picks another
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.tools').forEach(init);
-  });
+  // Runs before the ui/ scripts, which register with it.
+  document.querySelectorAll('.tools').forEach(init);
 })();

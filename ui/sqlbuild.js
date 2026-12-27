@@ -3,7 +3,7 @@
 // clicks Rebuild 15, the run builds the nodes that were behind, the stale count drops to zero and
 // the attention panel clears. Labels and colours come from the UI; the numbers are illustrative.
 // Here it fills its tool card. styles.css sets the size it is laid out at (--w by --h) from the
-// card's width, and tools.js loads it once the card shows, then plays it.
+// card's width, and tools.js plays it.
 (function () {
   var root = document.querySelector('[data-ui="sqlbuild"]');
 
@@ -17,6 +17,7 @@
   // The size the window is laid out at.
   var W;
   var H;
+  var AWAY = 800; // where the pointer waits, past the right edge at any size
 
   function icon(d) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -162,7 +163,7 @@
     k.runs.textContent = '4';
     k.runsnote.textContent = '0 failed · 0 active';
     k.adhoc.textContent = '15 nodes';
-    move(W + 40, H - 60, 0);
+    move(AWAY, H - 60, 0);
   }
 
   function move(x, y, ms) {

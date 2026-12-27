@@ -3,7 +3,7 @@
 // why, then the pointer opens a query that translates and runs, and the window rests on its result.
 // The SQL, diagnostics and results are the playground's real output for its own examples, trimmed
 // where marked "…". styles.css sets the size it is laid out at (--w by --h) from the card's width,
-// and tools.js loads it once the card shows, then plays it.
+// and tools.js plays it.
 (function () {
   var root = document.querySelector('[data-ui="sqlbabel"]');
   // The size the window is laid out at.
