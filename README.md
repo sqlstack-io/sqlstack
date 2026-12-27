@@ -19,9 +19,9 @@ The header uses the SQLStack logo lockup (mark and wordmark) as transparent ligh
 `assets/icons/sqlstack.png` and `sqlstack-dark.png` are the mark alone, cropped from the same
 artwork, for product sites that credit SQLStack.
 
-The SQLBuild and SQLTide cards show each product's UI as its own site's hero does. After either hero
-changes, run `node scripts/capture-ui.mjs` to capture the images in `assets/ui/` again. It needs
-ImageMagick and the test browser below.
+The SQLBuild and SQLTide cards play the same UI windows as the heroes of sqlbuild.com and sqltide.io.
+`ui/` holds each one's script and styles, adapted from `website/public/ui-hero.js` and `styles.css` in
+that product's repository. Copy changes across by hand when a product's hero changes.
 
 The theme defaults to the system preference. The accessible header toggle saves an explicit
 light/dark preference in the browser. Without JavaScript, the page remains usable in light mode.

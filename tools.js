@@ -136,7 +136,40 @@
         // A card fading out stays visible for a moment; inert keeps Tab from landing in it.
         tool.article.inert = tool.key !== key;
       }
+      playWindows();
     }
+
+    // A product's UI (ui/) loads the first time its card is on screen, and plays only while it is.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const windows = [...grid.querySelectorAll('.ui-window')].map((root) => ({ root, onScreen: false, loaded: false }));
+    function load(view) {
+      view.loaded = true;
+      const style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = view.root.dataset.style;
+      style.onload = () => {
+        const script = document.createElement('script');
+        script.src = view.root.dataset.src;
+        document.head.append(script);
+      };
+      document.head.append(style);
+    }
+    function playWindows() {
+      for (const view of windows) {
+        const shown = view.onScreen && view.root.dataset.ui === current && !document.hidden;
+        if (shown && !view.loaded) load(view);
+        view.root.toggleAttribute('data-playing', shown && !reduced.matches);
+        view.root.dispatchEvent(new Event('ui:playing'));
+      }
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) windows.find((view) => view.root === entry.target).onScreen = entry.isIntersecting;
+      playWindows();
+    });
+    for (const view of windows) observer.observe(view.root);
+    document.addEventListener('visibilitychange', playWindows);
+    reduced.addEventListener('change', playWindows);
+
     // Focusing a name here, or focusing or tapping a layer in the hero, shows that tool. Pointing at
     // this mark goes through aim() above instead, and passing over the hero leaves the card alone.
     document.addEventListener('stack:active', ({ detail }) => {

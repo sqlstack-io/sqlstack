@@ -179,8 +179,19 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .snippet { position: relative; display: flex; flex: 1; margin: 0 -24px; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: inherit; text-decoration: none; }
 .snippet:hover { text-decoration: none; }
 .snippet:focus-visible { outline-offset: -3px; }
-.snippet picture { flex: 1; min-width: 0; }
-.snippet img { width: 100%; height: auto; }
+/* A product's UI, drawn live by its script in ui/. It is laid out up to --w by --h and scaled up to
+   fill a wider card: the whole window, the page without its sidebar, or the compact window. */
+.snippet:has(.ui-window) { container-type: inline-size; }
+.ui-window { --w: 420; --h: 720; flex: 1; min-width: 0; height: calc(var(--h) * max(1px, 100cqi / var(--w))); overflow: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.ui-window[data-ui="sqltide"] { --h: 520; }
+@container (min-width: 500px) {
+  .ui-window { --w: 612; --h: 568; }
+  .ui-window[data-ui="sqltide"] { --h: 524; }
+}
+@container (min-width: 700px) {
+  .ui-window { --w: 760; }
+}
+html:not(.js) .snippet:has(.ui-window) { display: none; }
 .snippet .terminal { flex: 1; transition: background-color .15s ease; }
 .snippet:hover .terminal { background: var(--code-hover); }
 .snippet-hint { position: absolute; right: 16px; bottom: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--background); color: var(--blue); font-size: 12.5px; opacity: 0; transition: opacity .15s ease; }
@@ -283,6 +294,10 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .is-exploded .tool { grid-row: 1; grid-column: 1; align-self: start; grid-template-rows: auto auto auto 1fr; border: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
 .is-exploded .tool.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease; }
 
+/* Wide enough for a product's whole UI at its own size. */
+@media (min-width: 1440px) {
+  .tool-x { grid-template-columns: minmax(0, 1fr) 762px; }
+}
 @media (max-width: 900px) {
   .tool-x { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }

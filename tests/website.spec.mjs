@@ -208,21 +208,65 @@ test('the tool card stays on SQLBuild until another tool in the list is pointed 
   await expect(shown).toHaveAccessibleName('SQLClean');
 });
 
-test('SQLBuild and SQLTide show their UI in the page theme at every card width', async ({ page }) => {
-  for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
-    for (const [width, crop] of [[390, 'compact'], [768, 'page'], [1000, 'compact'], [1280, 'page'], [1536, 'window']]) {
-      await page.setViewportSize({ width, height: 900 });
+test('SQLBuild and SQLTide draw their UI at a readable size in the page theme', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, sidebar] of [[320, false], [390, false], [768, false], [1000, false], [1280, false], [1440, true], [1669, true]]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: theme });
       await page.goto('/');
-      for (const tool of ['SQLBuild', 'SQLTide']) {
+      for (const [tool, prefix] of [['SQLBuild', 'sqb'], ['SQLTide', 'sqt']]) {
         await page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: tool, exact: true }).focus();
-        const image = page.locator('article.tool.is-active .snippet img:visible');
-        await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate((img) => img.naturalWidth && new URL(img.currentSrc).pathname))
-          .toBe(`/assets/ui/${tool.toLowerCase()}-${crop}${theme === 'dark' ? '-dark' : ''}.webp`);
+        const holder = page.locator('article.tool.is-active .ui-window');
+        await holder.scrollIntoViewIfNeeded();
+        const ui = holder.locator(`.${prefix}-win`);
+        await expect(ui).toBeVisible();
+        await expect(ui.locator(`.${prefix}-side`)).toBeVisible({ visible: sidebar });
+        await expect(ui.locator('img:visible')).toHaveCount(sidebar ? 1 : 0);
+        const light = await ui.evaluate((element) => getComputedStyle(element).backgroundColor === 'rgb(255, 255, 255)');
+        expect(light).toBe(theme === 'light');
+        // Drawn at its own size or larger, filling the card, with nothing cut off at the sides.
+        const [drawn, laidOut, room] = await ui.evaluate((element) => [element.getBoundingClientRect().width, element.offsetWidth, element.closest('.ui-window').clientWidth]);
+        expect(drawn).toBeGreaterThanOrEqual(laidOut - 0.5);
+        expect(Math.abs(drawn - room)).toBeLessThan(1);
+        expect(await ui.locator(`.${prefix}-main`).evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
       }
     }
   }
+});
+
+test('a UI loads once its card is on screen, and plays only while it is', async ({ page }) => {
+  const loaded = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/ui\/.*\.js$/.test(path)) loaded.push(path);
+  });
+  await page.setViewportSize({ width: 1440, height: 640 });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(loaded).toEqual([]);
+  await page.locator('#tools').scrollIntoViewIfNeeded();
+  await page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded();
+  const build = page.locator('.sqb-win');
+  await expect(build).toHaveAttribute('data-phase', 'running', { timeout: 10_000 });
+  expect(loaded).toEqual(['/ui/sqlbuild.js']);
+
+  const names = page.getByRole('navigation', { name: 'All tools' });
+  await names.getByRole('link', { name: 'SQLTide', exact: true }).focus();
+  await expect(page.locator('.sqt-win')).toBeVisible();
+  await page.waitForTimeout(500);
+  const paused = await build.innerText();
+  await page.waitForTimeout(1000);
+  expect(await build.innerText()).toBe(paused);
+  await names.getByRole('link', { name: 'SQLBuild', exact: true }).focus();
+  await expect.poll(() => build.innerText()).not.toBe(paused);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.locator('article.sqlbuild .ui-window').scrollIntoViewIfNeeded();
+  await expect(build).toBeVisible();
+  await page.waitForTimeout(3500);
+  await expect(build).toHaveAttribute('data-phase', 'idle');
 });
 
 test('the page text and metadata never say "AI" or a word starting with "agent"', async ({ page }) => {

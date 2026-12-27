@@ -1,0 +1,632 @@
+/* The SQLBuild UI's Overview page playing one rebuild (sqlbuild.js), from sqlbuild.com's
+   styles.css. It keeps the UI's own colour tokens. */
+/* Clicks and hovers go to the card's link. */
+.sqb-scale { pointer-events: none; }
+:where(.sqb-win) p { margin: 0; }
+.sqb-scale {
+  width: 760px;
+  transform-origin: top left;
+}
+.sqb-win {
+  --u-bg: #ffffff;
+  --u-fg: #171a1f;
+  --u-muted: #626a76;
+  --u-faint: #98a0ad;
+  --u-side: #ffffff;
+  --u-line: rgba(28, 32, 38, 0.1);
+  --u-inner: rgba(28, 32, 38, 0.055);
+  --u-card: #ffffff;
+  --u-surface: #f7f8fa;
+  --u-primary: #2677d9;
+  --u-accent: rgba(38, 119, 217, 0.1);
+  --u-success: #16825c;
+  --u-stale: #7756b9;
+  --u-behind: #a089d3;
+  --u-running: #2677d9;
+  position: relative;
+  height: 548px;
+  overflow: hidden;
+  background: var(--u-bg);
+  color: var(--u-fg);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  font-synthesis: style;
+}
+:root[data-theme='dark'] .sqb-win {
+  --u-bg: #0d0f12;
+  --u-fg: #e9ebef;
+  --u-muted: #9ba1ac;
+  --u-faint: #6b717c;
+  --u-side: #080a0d;
+  --u-line: rgba(176, 184, 198, 0.14);
+  --u-inner: rgba(176, 184, 198, 0.09);
+  --u-card: #171a1f;
+  --u-surface: #131619;
+  --u-primary: #3788e8;
+  --u-accent: rgba(55, 136, 232, 0.14);
+  --u-success: #54cf8e;
+  --u-stale: #a78bfa;
+  --u-behind: #8a77c4;
+  --u-running: #69aaf6;
+}
+.sqb-win svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.sqb-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--u-line);
+  background: var(--u-side);
+  color: var(--u-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.sqb-chrome i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--u-line);
+}
+.sqb-chrome span {
+  margin-left: 8px;
+}
+.sqb-body {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  height: calc(100% - 26px);
+}
+.sqb-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 8px;
+  border-right: 1px solid var(--u-line);
+  background: var(--u-side);
+  color: var(--u-muted);
+}
+/* The UI's sidebar shows the logo image, as the site header does. */
+.sqb-brand {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px 10px;
+}
+.sqb-loc {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 6px;
+  border: 1px solid var(--u-line);
+  border-radius: 3px;
+}
+.sqb-loc > span {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--u-surface);
+  font-size: 9px;
+}
+.sqb-loc b {
+  display: block;
+  color: var(--u-fg);
+  font-weight: 600;
+}
+.sqb-loc small {
+  font-size: 9px;
+}
+.sqb-navhead {
+  margin: 10px 6px 4px;
+  font-size: 10px;
+}
+.sqb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 3px;
+}
+.sqb-nav small {
+  margin-left: auto;
+  color: var(--u-faint);
+}
+.sqb-nav.is-on {
+  background: var(--u-accent);
+  color: var(--u-fg);
+}
+.sqb-main {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 12px 12px;
+  overflow: hidden;
+}
+.sqb-main > * {
+  flex-shrink: 0;
+}
+.sqb-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--u-line);
+}
+.sqb-top b {
+  font-size: 13px;
+}
+.sqb-top span {
+  color: var(--u-muted);
+}
+.sqb-top em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--u-muted);
+  font-style: normal;
+}
+.sqb-top em i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--u-success);
+}
+.sqb-health {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.6s cubic-bezier(0.3, 0.6, 0.2, 1), opacity 0.4s ease, margin 0.6s ease;
+}
+.sqb-health-in {
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--u-line);
+  border-left: 2px solid var(--u-stale);
+  border-radius: 3px;
+  background: var(--u-card);
+  transition: border-color 0.3s ease;
+}
+.sqb-win[data-phase='running'] .sqb-health-in {
+  border-left-color: var(--u-running);
+}
+.sqb-win[data-phase='done'] .sqb-health,
+.sqb-win[data-phase='fade'] .sqb-health {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: -9px;
+}
+.sqb-hhead,
+.sqb-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.sqb-hhead {
+  border-bottom: 1px solid var(--u-inner);
+}
+.sqb-hhead svg {
+  color: var(--u-stale);
+}
+.sqb-hhead b,
+.sqb-issue b {
+  display: block;
+  font-weight: 600;
+}
+.sqb-hhead span,
+.sqb-issue div span {
+  display: block;
+  color: var(--u-muted);
+  font-size: 10px;
+}
+.sqb-issue svg {
+  color: var(--u-stale);
+}
+.sqb-issue > div {
+  flex: 1;
+  min-width: 0;
+}
+.sqb-issue div span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sqb-win[data-phase='running'] .sqb-issue > svg {
+  color: var(--u-running);
+}
+.sqb-ack {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--u-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.sqb-ack svg {
+  width: 11px;
+  height: 11px;
+}
+.sqb-rebuild {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--u-stale);
+  border-radius: 3px;
+  color: var(--u-stale);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.12s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.sqb-rebuild svg {
+  width: 11px;
+  height: 11px;
+}
+.sqb-win[data-phase='press'] .sqb-rebuild {
+  background: color-mix(in srgb, var(--u-stale) 14%, transparent);
+  transform: scale(0.95);
+}
+.sqb-win[data-phase='running'] .sqb-rebuild {
+  border-color: var(--u-running);
+  color: var(--u-running);
+}
+.sqb-win[data-phase='running'] .sqb-rebuild svg {
+  animation: sqb-tap 0.6s ease-in-out infinite;
+}
+@keyframes sqb-tap {
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+.sqb-issue a {
+  color: var(--u-primary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.sqb-quiet {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 2px 0;
+  color: var(--u-muted);
+}
+.sqb-quiet svg {
+  color: var(--u-success);
+}
+.sqb-win[data-phase='done'] .sqb-quiet,
+.sqb-win[data-phase='fade'] .sqb-quiet {
+  display: flex;
+  animation: sqb-in 0.5s 0.4s ease both;
+}
+@keyframes sqb-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.sqb-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr) minmax(0, 0.98fr) minmax(0, 1.12fr) minmax(0, 0.87fr);
+  border: 1px solid var(--u-line);
+  border-radius: 3px;
+  background: var(--u-card);
+}
+.sqb-metrics > div {
+  padding: 8px 8px;
+}
+.sqb-metrics em {
+  white-space: nowrap;
+}
+.sqb-metrics > div + div {
+  border-left: 1px solid var(--u-inner);
+}
+.sqb-metrics span,
+.sqb-metrics em {
+  display: block;
+  color: var(--u-muted);
+  font-size: 10px;
+  font-style: normal;
+}
+.sqb-metrics p {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 3px 0;
+}
+.sqb-metrics b {
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sqb-metrics small {
+  color: var(--u-muted);
+}
+b.sqb-stale {
+  color: var(--u-stale);
+}
+.sqb-panel {
+  border: 1px solid var(--u-line);
+  border-radius: 3px;
+  background: var(--u-card);
+}
+.sqb-phead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--u-inner);
+}
+.sqb-phead span {
+  color: var(--u-muted);
+  font-size: 10px;
+}
+.sqb-phead a {
+  margin-left: auto;
+  color: var(--u-primary);
+  font-size: 10px;
+}
+.sqb-groups {
+  padding: 4px 10px 6px;
+}
+.sqb-grow {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 56px 50px 46px 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.sqb-grow.head {
+  color: var(--u-muted);
+  font-size: 10px;
+}
+.sqb-grow b {
+  font-weight: 400;
+  text-align: right;
+}
+.sqb-grow b.sqb-behind {
+  color: var(--u-behind);
+  font-weight: 600;
+}
+.sqb-bar {
+  display: flex;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--u-inner);
+}
+.sqb-bar i {
+  display: block;
+  height: 100%;
+  transition: width 0.28s ease;
+}
+.sqb-bar .fresh {
+  background: var(--u-success);
+}
+.sqb-bar .behind {
+  background: var(--u-behind);
+}
+.sqb-activity {
+  flex: 1;
+}
+.sqb-axis,
+.sqb-trow {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  padding: 0 10px;
+}
+.sqb-axis {
+  height: 22px;
+  color: var(--u-faint);
+  font-size: 9px;
+}
+.sqb-axis > div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-right: 9%;
+}
+/* The Now pill sits where 09:00 would, so that label keeps its slot but is not drawn. */
+.sqb-axis > div > i:last-of-type {
+  visibility: hidden;
+}
+.sqb-now {
+  position: absolute;
+  left: 86%;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--u-primary);
+  color: #fff;
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+.sqb-trow {
+  height: 21px;
+  border-top: 1px solid var(--u-inner);
+}
+.sqb-trow > span {
+  overflow: hidden;
+  color: var(--u-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sqb-trow em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.sqb-track {
+  position: relative;
+  height: 100%;
+}
+.sqb-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 86%;
+  border-left: 1px solid var(--u-primary);
+  opacity: 0.6;
+}
+.sqb-tick {
+  position: absolute;
+  top: 5px;
+  width: 3px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--u-success);
+}
+.sqb-adhoc {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.sqb-win[data-phase='running'] .sqb-adhoc,
+.sqb-win[data-phase='done'] .sqb-adhoc,
+.sqb-win[data-phase='fade'] .sqb-adhoc {
+  opacity: 1;
+}
+.sqb-runbar {
+  position: absolute;
+  top: 5px;
+  left: 86%;
+  width: 3px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--u-running);
+  transition: width 4.6s linear, background-color 0.3s ease;
+}
+.sqb-win[data-phase='running'] .sqb-runbar {
+  width: 5%;
+  animation: sqb-pulse 1s ease-in-out infinite;
+}
+.sqb-win[data-phase='done'] .sqb-runbar,
+.sqb-win[data-phase='fade'] .sqb-runbar {
+  width: 5%;
+  background: var(--u-success);
+  transition: none;
+}
+@keyframes sqb-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.sqb-win[data-phase='idle'] .sqb-runbar {
+  transition: none;
+}
+.sqb-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px !important;
+  height: 18px !important;
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+  pointer-events: none;
+}
+.sqb-main {
+  transition: opacity 0.45s ease;
+}
+.sqb-win[data-phase='fade'] .sqb-main {
+  opacity: 0.35;
+}
+/* The sidebar scrolls like the UI's; the account stays pinned at the foot. */
+.sqb-navlist {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 85%, transparent);
+  mask-image: linear-gradient(#000 85%, transparent);
+}
+.sqb-sidefoot {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--u-line);
+}
+.sqb-user {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 0;
+  color: var(--u-fg);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.sqb-user i {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--u-primary);
+  color: #fff;
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+.sqb-user span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sqb-user a {
+  margin-left: auto;
+  color: var(--u-muted);
+}
+/* Without the sidebar, and the compact window for phones. */
+.sqb-win.is-page .sqb-body,
+.sqb-win.is-compact .sqb-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sqb-win.is-page .sqb-side,
+.sqb-win.is-compact .sqb-side,
+.sqb-win.is-compact .sqb-issue a,
+.sqb-win.is-compact .sqb-ack,
+.sqb-win.is-compact .sqb-phead a,
+.sqb-win.is-compact .sqb-grow > :nth-child(4),
+.sqb-win.is-compact .sqb-grow > :nth-child(6) {
+  display: none;
+}
+.sqb-win.is-compact .sqb-groups .sqb-grow {
+  grid-template-columns: 70px minmax(0, 1fr) 56px 46px;
+}
+.sqb-win.is-compact .sqb-metrics {
+  grid-template-columns: repeat(2, 1fr);
+}
+.sqb-win.is-compact .sqb-metrics > div:nth-child(3) {
+  border-left: 0;
+}
+.sqb-win.is-compact .sqb-metrics > div:nth-child(n + 3) {
+  border-top: 1px solid var(--u-inner);
+}
+.sqb-win.is-compact .sqb-metrics > div:nth-child(5) {
+  grid-column: 1 / -1;
+  border-left: 0;
+}
+.sqb-win.is-compact .sqb-axis,
+.sqb-win.is-compact .sqb-trow {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+/* Phones are narrower than the site's 420px window: an hour label every hour, not every half. */
+.sqb-win.is-compact .sqb-axis i:nth-of-type(even) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sqb-win *, .sqb-win *::before { animation: none !important; transition: none !important; }
+}
