@@ -92,7 +92,13 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
       await expect(label).toHaveClass(/is-on/);
       await expect(grid.getByRole('link', { name: /website$/ })).toHaveCount(1);
       await expect(grid.getByRole('link', { name: `${name} website`, exact: true })).toHaveAttribute('href', website);
-      await expect(grid.getByRole('link', { name: `${name} at ${new URL(website).host}`, exact: true })).toHaveAttribute('href', website);
+      const panel = grid.getByRole('link', { name: `${name} at ${new URL(website).host}`, exact: true });
+      await expect(panel).toHaveAttribute('href', website);
+      // Picking out the panel also picks out the header link to the same site.
+      const headName = grid.locator('.tool-name:visible');
+      await expect(headName).toHaveCSS('text-decoration-line', 'none');
+      await panel.focus();
+      await expect(headName).toHaveCSS('text-decoration-line', 'underline');
       const layer = (name === 'SQLTide' ? streaming : batch).getByRole('link', { name: new RegExp(`^${name} `) });
       await expect(layer).toHaveAttribute('href', website);
     }
