@@ -178,7 +178,7 @@ h1 { margin: 0; max-width: 11ch; font-size: clamp(44px, 5.4vw, 80px); line-heigh
 .tool-head:hover .tool-site { color: var(--blue); }
 .tool-what { display: block; margin-top: 12px; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.45; }
 .tool-line { display: block; margin: 2px 0 20px; color: var(--muted); font-size: 15px; line-height: 1.45; }
-/* The snippet opens the docs for what it shows. */
+/* The snippet opens the tool's site. */
 .snippet { position: relative; display: flex; flex: 1; margin: 0 -24px; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: inherit; text-decoration: none; }
 .snippet:hover { text-decoration: none; }
 .snippet:focus-visible { outline-offset: -3px; }
