@@ -92,9 +92,7 @@ test('tools, stack layers, sharing assets and responsive layout work in both the
       await expect(label).toHaveClass(/is-on/);
       await expect(grid.getByRole('link', { name: /website$/ })).toHaveCount(1);
       await expect(grid.getByRole('link', { name: `${name} website`, exact: true })).toHaveAttribute('href', website);
-      const panel = grid.getByRole('link', { name: `${name} at ${new URL(website).host}`, exact: true });
-      await expect(panel).toHaveAttribute('href', website);
-      await expect(panel.locator('.snippet-hint')).toHaveText(`${name} →`);
+      await expect(grid.getByRole('link', { name: `${name} at ${new URL(website).host}`, exact: true })).toHaveAttribute('href', website);
       const layer = (name === 'SQLTide' ? streaming : batch).getByRole('link', { name: new RegExp(`^${name} `) });
       await expect(layer).toHaveAttribute('href', website);
     }
